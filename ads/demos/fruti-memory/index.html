@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Frutipópolis · Memory (demo)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: "Arial Rounded MT Bold", "Avenir Next", system-ui, sans-serif; color: #12352a; background: #fff8dc; user-select: none; }
+  .ad { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 5vh 6vw 3vh; background: radial-gradient(circle at 100% 0, #ffd23f 0 22%, transparent 23%), radial-gradient(circle at 0 100%, #7ed957 0 26%, transparent 27%), #fff8dc; }
+  .top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .logo { font-weight: 900; font-size: 6.4vmin; letter-spacing: -.03em; line-height: .9; }
+  .logo span { display: block; color: #ff5a36; }
+  .timer { display: flex; align-items: center; gap: 1.2vmin; padding: 1vh 3vw; border-radius: 99px; background: #12352a; color: #fff; font-weight: 800; font-size: 4vmin; }
+  h1 { margin-top: 3vh; text-align: center; font-size: 6vmin; line-height: 1.1; }
+  h1 em { font-style: normal; color: #ff5a36; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4vmin; width: min(88vw, 50vh); margin-top: 3vh; perspective: 800px; }
+  .c { position: relative; aspect-ratio: .82; cursor: pointer; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.34,1.3,.64,1); will-change: transform; }
+  .c.up, .c.ok { transform: rotateY(180deg); }
+  .c > div { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 3vmin; backface-visibility: hidden; box-shadow: 0 .8vh 0 rgba(18,53,42,.25); }
+  .back { background: #12352a; color: #7ed957; font-size: 7vmin; font-weight: 900; background-image: radial-gradient(circle at 50% 50%, #1d5240 0 30%, transparent 31%); }
+  .front { background: #fff; border: .7vmin solid #12352a; font-size: 9vmin; transform: rotateY(180deg); }
+  .c.ok .front { background: #e5ffd8; border-color: #3fae2a; animation: ok .4s ease; }
+  @keyframes ok { 50% { transform: rotateY(180deg) scale(1.08); } }
+  .count { margin-top: 2.4vh; font-weight: 800; font-size: 3.8vmin; }
+  .legal { margin-top: auto; font: 2.4vmin system-ui, sans-serif; opacity: .55; }
+  .end { position: absolute; inset: 0; z-index: 4; transform: scale(1.04); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; padding: 8vw; text-align: center; background: #12352a; color: #fff; opacity: 0; pointer-events: none; transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); }
+  .end.on { opacity: 1; pointer-events: auto; transform: none; }
+  .end .bottle { font-size: 26vmin; animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+  .end h2 { font-size: 8vmin; line-height: 1; }
+  .end h2 span { color: #ffd23f; }
+  .end p { font-size: 4vmin; opacity: .85; }
+  .cta { padding: 2.2vh 9vw; border: 0; border-radius: 99px; background: #ff5a36; color: #fff; font: 800 4.8vmin/1 inherit; font-family: inherit; cursor: pointer; box-shadow: 0 1.2vh 0 #b8361a; }
+  @keyframes pop { from { transform: scale(.2) rotate(15deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<script>var clickTag = "#";</script>
+<div class="ad">
+  <div class="top"><div class="logo">Fruti<span>Pópolis</span></div><div class="timer">⏱ <span id="t">0:30</span></div></div>
+  <h1>Encontrá los pares<br>y <em>armá tu jugo</em></h1>
+  <div class="grid" id="grid"></div>
+  <p class="count" id="count">0 / 6 pares</p>
+  <p class="legal">Demo con marca ficticia · Lanzate Ads</p>
+  <div class="end" id="end">
+    <div class="bottle">🧃</div>
+    <h2 id="endTitle">¡Jugo<br><span>armado!</span></h2>
+    <p>Probá el nuevo Frutipópolis Tropical, sin azúcar agregada.</p>
+    <button class="cta" id="exit" type="button">QUIERO PROBARLO</button>
+  </div>
+</div>
+<script>
+(function () {
+  var fruits = ["🍓", "🍍", "🥭", "🍊", "🍌", "🥝"], deck = fruits.concat(fruits);
+  for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+  var grid = document.getElementById("grid"), open = [], pairs = 0, lock = false, time = 30, started = false, timer;
+  deck.forEach(function (f) {
+    var c = document.createElement("div"); c.className = "c"; c.dataset.f = f;
+    c.innerHTML = '<div class="back">?</div><div class="front">' + f + "</div>";
+    c.addEventListener("click", function () { flip(c); });
+    grid.appendChild(c);
+  });
+  function tick() { time--; document.getElementById("t").textContent = "0:" + String(Math.max(0, time)).padStart(2, "0"); if (time <= 0) finish(false); }
+  function flip(c) {
+    if (lock || c.classList.contains("up") || c.classList.contains("ok")) return;
+    if (!started) { started = true; timer = setInterval(tick, 1000); }
+    c.classList.add("up"); open.push(c);
+    if (open.length < 2) return;
+    lock = true;
+    var a = open[0], b = open[1];
+    if (a.dataset.f === b.dataset.f) {
+      setTimeout(function () { a.classList.add("ok"); b.classList.add("ok"); open = []; lock = false; pairs++; document.getElementById("count").textContent = pairs + " / 6 pares"; if (pairs === 6) setTimeout(function () { finish(true); }, 500); }, 350);
+    } else {
+      setTimeout(function () { a.classList.remove("up"); b.classList.remove("up"); open = []; lock = false; }, 800);
+    }
+  }
+  function finish(won) {
+    clearInterval(timer);
+    if (!won) document.getElementById("endTitle").innerHTML = "¡Casi!<br><span>Igual te ganaste uno</span>";
+    document.getElementById("end").classList.add("on");
+  }
+  document.getElementById("exit").addEventListener("click", function () { window.open(window.clickTag, "_blank"); });
+  /* Pista inicial: muestra las cartas un instante */
+  setTimeout(function () { grid.querySelectorAll(".c").forEach(function (c) { c.classList.add("up"); }); }, 500);
+  setTimeout(function () { grid.querySelectorAll(".c").forEach(function (c) { c.classList.remove("up"); }); }, 1700);
+})();
+</script>
+</body>
+</html>

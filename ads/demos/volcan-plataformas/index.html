@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Volcán Snacks · Plataformas (demo)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1a0d2e; touch-action: manipulation; user-select: none; }
+  body { font-family: "Trebuchet MS", "Avenir Next", system-ui, sans-serif; color: #fff; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ui { position: absolute; inset: 0; pointer-events: none; }
+  .hud { position: absolute; left: 0; right: 0; top: 2.4vh; display: flex; justify-content: center; gap: 2vw; }
+  .pill { padding: .8vh 3.4vw; border-radius: 99px; background: rgba(0,0,0,.45); font-weight: 800; font-size: 3.6vmin; }
+  .intro, .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; padding: 8vw; text-align: center; pointer-events: auto; transition: opacity .6s cubic-bezier(.22,1,.36,1); }
+  .intro { background: linear-gradient(180deg, rgba(26,13,46,.15), rgba(26,13,46,.75) 60%); justify-content: flex-end; padding-bottom: 14vh; }
+  .logo { font-weight: 900; font-size: 9vmin; line-height: .9; letter-spacing: -.03em; text-shadow: 0 .6vmin 0 #b3261e; }
+  .logo span { display: block; font-size: 4vmin; letter-spacing: .3em; color: #ffcf3a; text-shadow: none; }
+  h1 { font-size: 6.4vmin; line-height: 1.1; text-shadow: 0 .5vmin 0 rgba(0,0,0,.4); }
+  h1 em { font-style: normal; color: #ffcf3a; }
+  .hint { font-size: 4vmin; font-weight: 700; color: #ffcf3a; animation: blink 1s ease-in-out infinite; }
+  .hand { font-size: 11vmin; animation: tap 1s ease-in-out infinite; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  .hidden { opacity: 0; pointer-events: none; }
+  .end { background: none; justify-content: flex-end; padding-bottom: 11vh; }
+  .end::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
+  .end h2, .end p, .end .cta { position: relative; z-index: 1; }
+  .end h2 { font-size: 7.4vmin; line-height: 1.05; text-shadow: 0 .45vmin 1.4vmin rgba(0,0,0,.55); }
+  .end p { font-size: 4vmin; text-shadow: 0 .35vmin 1vmin rgba(0,0,0,.6); }
+  .cta { padding: 2.2vh 9vw; border: 0; border-radius: 99px; background: #ffcf3a; color: #3b0d14; font: 900 4.8vmin/1 inherit; font-family: inherit; box-shadow: 0 1.2vh 0 #a3700b; cursor: pointer; }
+  .legal { position: absolute; bottom: 1.2vh; left: 0; right: 0; text-align: center; font-size: 2.3vmin; opacity: .55; pointer-events: none; }
+  @keyframes blink { 50% { opacity: .35; } }
+  @keyframes tap { 50% { transform: translateY(-1.5vh) scale(.9); } }
+</style>
+</head>
+<body>
+<script>var clickTag = "#";</script>
+<canvas id="c"></canvas>
+<div class="ui">
+  <div class="hud"><span class="pill" id="time">⏱ 0:35</span><span class="pill" id="score">🔥 0 / 8</span></div>
+  <div class="intro" id="intro">
+    <div class="logo">VOLCÁN<span>SNACKS PICANTES</span></div>
+    <h1>¡Subí la torre<br>y <em>juntá los snacks!</em></h1>
+    <div class="hand">👆</div>
+    <p class="hint">Tocá para saltar</p>
+  </div>
+  <div class="end hidden" id="end">
+    <h2 id="endTitle">¡Llegaste<br>a la&nbsp;cima!</h2>
+    <p id="endText">Nuevo sabor Extra Picante. ¿Te&nbsp;animás?</p>
+    <button class="cta" id="exit" type="button">LO QUIERO PROBAR</button>
+  </div>
+  <p class="legal">Demo con marca ficticia · Lanzate Ads</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var cv = document.getElementById("c"), ctx = cv.getContext("2d");
+  var VW = 360, VH = 640, scale = 1, ox = 0, oy = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    scale = Math.min(w / VW, h / VH); ox = (w - VW * scale) / 2; oy = (h - VH * scale) / 2;
+  }
+  window.addEventListener("resize", resize); resize();
+
+  /* Nivel: pisos de abajo hacia arriba. dir = hacia dónde corre el personaje en ese piso. */
+  var floors = [
+    { y: 590, dir: 1,  ladder: 318, obs: [150],      items: [150, 250] },
+    { y: 480, dir: -1, ladder: 42,  obs: [230, 120], items: [230, 120] },
+    { y: 370, dir: 1,  ladder: 318, obs: [180],      items: [100, 180] },
+    { y: 260, dir: -1, ladder: 42,  obs: [200],      items: [200, 110] },
+    { y: 150, dir: 1,  ladder: null, obs: [],        items: [] }
+  ];
+  var GOAL_X = 300;
+  var items = [], obstacles = [];
+  floors.forEach(function (f, i) {
+    f.items.forEach(function (x) { items.push({ x: x, y: f.y - 62, f: i, got: false }); });
+    f.obs.forEach(function (x) { obstacles.push({ x: x, y: f.y, f: i }); });
+  });
+  var TOTAL = items.length;
+
+  var P = { x: 40, y: floors[0].y, vy: 0, floor: 0, state: "idle", t: 0, stun: 0, dir: 1, climbY: 0 };
+  var SPEED = 112, GRAV = 1500, JUMP = 520;
+  var playing = false, ended = false, time = 35, score = 0, last = 0, particles = [], erupt = -1;
+
+  function start() {
+    if (playing || ended) return;
+    playing = true; P.state = "run";
+    document.getElementById("intro").classList.add("hidden");
+  }
+  function tap(e) {
+    if (e) e.preventDefault();
+    if (ended) return;
+    if (!playing) return start();
+    if ((P.state === "run") && P.stun <= 0) { P.state = "jump"; P.vy = -JUMP; }
+  }
+  document.addEventListener("pointerdown", function (e) { if (e.target.id !== "exit") tap(e); });
+
+  function burst(x, y, col) { for (var i = 0; i < 12; i++) particles.push({ x: x, y: y, vx: (Math.random() - .5) * 260, vy: -Math.random() * 260, life: .6, col: col }); }
+
+  function update(dt) {
+    if (!playing || ended) return;
+    time -= dt;
+    if (time <= 0) { time = 0; finish(false); }
+    var f = floors[P.floor];
+    P.t += dt;
+    if (P.stun > 0) P.stun -= dt;
+    if (P.state === "run" || P.state === "jump") {
+      if (P.stun <= 0) P.x += f.dir * SPEED * dt;
+      P.dir = f.dir;
+      if (P.state === "jump") {
+        P.vy += GRAV * dt; P.y += P.vy * dt;
+        if (P.y >= f.y) { P.y = f.y; P.vy = 0; P.state = "run"; }
+      }
+      // obstáculos: si los toca en el piso, rebota hacia atrás
+      obstacles.forEach(function (o) {
+        if (o.f !== P.floor) return;
+        if (Math.abs(P.x - o.x) < 20 && P.y > f.y - 26 && P.stun <= 0) {
+          P.stun = .6; P.x -= f.dir * 30; P.state = "jump"; P.vy = -260; burst(o.x, o.y - 16, "#ff7a2f");
+        }
+      });
+      // ítems
+      items.forEach(function (it) {
+        if (it.got || it.f !== P.floor) return;
+        if (Math.abs(P.x - it.x) < 22 && Math.abs((P.y - 24) - it.y) < 30) { it.got = true; score++; burst(it.x, it.y, "#ffcf3a"); }
+      });
+      // escalera o meta
+      if (f.ladder !== null && ((f.dir > 0 && P.x >= f.ladder) || (f.dir < 0 && P.x <= f.ladder)) && P.state === "run") {
+        P.x = f.ladder; P.state = "climb";
+      }
+      if (f.ladder === null && P.x >= GOAL_X) finish(true);
+      P.x = Math.max(24, Math.min(336, P.x));
+    } else if (P.state === "climb") {
+      P.y -= 110 * dt;
+      var next = floors[P.floor + 1];
+      if (P.y <= next.y) { P.y = next.y; P.floor++; P.state = "run"; }
+    }
+    document.getElementById("time").textContent = "⏱ 0:" + String(Math.ceil(time)).padStart(2, "0");
+    document.getElementById("score").textContent = "🔥 " + score + " / " + TOTAL;
+  }
+
+  function finish(won) {
+    if (ended) return;
+    ended = true; playing = false;
+    document.querySelector(".hud").classList.add("hidden");
+    if (won) { P.state = "win"; erupt = 0; burst(P.x, P.y - 30, "#ffcf3a"); burst(P.x, P.y - 30, "#ff7a2f"); }
+    else { document.getElementById("endTitle").innerHTML = "¡Se terminó<br>el&nbsp;tiempo!"; document.getElementById("endText").innerHTML = "Igual te ganaste una muestra del nuevo Extra&nbsp;Picante."; }
+    setTimeout(function () { document.getElementById("end").classList.remove("hidden"); }, won ? 1500 : 300);
+  }
+  document.getElementById("exit").addEventListener("click", function () { window.open(window.clickTag, "_blank"); });
+
+  /* ---------- Dibujo ---------- */
+  function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  function drawVolcano() {
+    var cx = 180, lip = 118, flick = Math.sin(Date.now() / 160);
+    ctx.fillStyle = "#c46b7a";
+    ctx.beginPath();
+    ctx.moveTo(cx - 24, lip);
+    ctx.quadraticCurveTo(70, 340, 4, VH + 8);
+    ctx.lineTo(cx, VH + 8);
+    ctx.lineTo(cx - 4, lip + 6);
+    ctx.fill();
+    ctx.fillStyle = "#6a243c";
+    ctx.beginPath();
+    ctx.moveTo(cx + 6, lip - 2);
+    ctx.quadraticCurveTo(292, 340, 356, VH + 8);
+    ctx.lineTo(cx - 8, VH + 8);
+    ctx.lineTo(cx - 2, lip + 4);
+    ctx.fill();
+    ctx.fillStyle = "#e39aaa";
+    ctx.beginPath();
+    ctx.moveTo(cx - 20, lip + 10);
+    ctx.quadraticCurveTo(88, 300, 36, 520);
+    ctx.quadraticCurveTo(78, 340, cx - 8, lip + 18);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 220, 200, .28)";
+    var t = Date.now() / 1000;
+    for (var i = 0; i < 3; i++) {
+      var ph = (t * .32 + i * .34) % 1;
+      ctx.globalAlpha = (1 - ph) * .5;
+      ctx.beginPath();
+      ctx.arc(cx + (i - 1) * 12 + Math.sin(t * 1.4 + i) * 5, lip - 16 - ph * 52, 6 + ph * 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    var my = lip + 4;
+    var boom = erupt < 0 ? 0 : Math.min(1, erupt / .45);
+    var tip = 58 + boom * 36;
+    ctx.fillStyle = "#2a1018";
+    ctx.beginPath();
+    ctx.ellipse(cx, my, 30, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = .9 + Math.sin(Date.now() / 280) * .1;
+    ctx.fillStyle = "#ff7a2f";
+    ctx.beginPath();
+    ctx.ellipse(cx, my + 2, 16, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx - 20, 0, 40, my + 1);
+    ctx.ellipse(cx, my + 2, 16, 6.5, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "#ff7a2f";
+    ctx.beginPath();
+    ctx.moveTo(cx - 8, my + 5);
+    ctx.quadraticCurveTo(cx - 14 - flick * (2 + boom * 5), lip - tip * .55, cx - 2, lip - tip * .82 - flick * 5);
+    ctx.quadraticCurveTo(cx + 3, lip - tip * .45, cx + 5, lip - tip - flick * 4);
+    ctx.quadraticCurveTo(cx + 16 + flick * (2 + boom * 5), lip - tip * .5, cx + 8, my + 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#fff4c2";
+    ctx.beginPath();
+    ctx.moveTo(cx - 3, my + 4);
+    ctx.quadraticCurveTo(cx - 1, lip - tip * .35, cx + 1, lip - tip * .62 - flick * 2);
+    ctx.quadraticCurveTo(cx + 5, lip - tip * .28, cx + 3, my + 4);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = "#2a1018";
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.ellipse(cx, my, 30, 12, 0, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+    ctx.fillStyle = "#fff6c8";
+    ctx.beginPath();
+    ctx.ellipse(cx, my + 3, 6, 2.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function drawBg() {
+    var g = ctx.createLinearGradient(0, 0, 0, VH);
+    g.addColorStop(0, "#2a1048"); g.addColorStop(.6, "#5a1d4a"); g.addColorStop(1, "#b3261e");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    drawVolcano();
+    // ladrillos de la torre
+    ctx.fillStyle = "rgba(255,255,255,.04)";
+    for (var y = 120; y < VH; y += 22) for (var x = (y / 22 % 2) * 18; x < VW; x += 36) ctx.fillRect(x + 2, y + 2, 32, 18);
+  }
+  function drawFloors() {
+    floors.forEach(function (f, i) {
+      rect(10, f.y, 340, 14, "#7a3b1d"); rect(10, f.y, 340, 4, "#c9672b");
+      for (var x = 14; x < 346; x += 28) rect(x, f.y + 7, 20, 3, "#5a2a14");
+      if (f.ladder !== null) {
+        var top = floors[i + 1].y, lx = f.ladder - 12;
+        rect(lx, top, 4, f.y - top, "#e9c46a"); rect(lx + 20, top, 4, f.y - top, "#e9c46a");
+        for (var y = top + 8; y < f.y; y += 14) rect(lx, y, 24, 3, "#e9c46a");
+      }
+    });
+    // meta: bandera
+    var fy = floors[4].y;
+    rect(GOAL_X + 12, fy - 70, 4, 70, "#fff");
+    ctx.fillStyle = "#ffcf3a"; ctx.beginPath(); ctx.moveTo(GOAL_X + 16, fy - 70); ctx.lineTo(GOAL_X + 46, fy - 60); ctx.lineTo(GOAL_X + 16, fy - 50); ctx.fill();
+  }
+  function drawObstacles() {
+    obstacles.forEach(function (o) {
+      var flick = Math.sin(Date.now() / 140 + o.x);
+      ctx.fillStyle = "#ff7a2f";
+      ctx.beginPath();
+      ctx.moveTo(o.x - 11, o.y - 18);
+      ctx.quadraticCurveTo(o.x - 16, o.y - 36, o.x - 4, o.y - 42 - flick * 3);
+      ctx.quadraticCurveTo(o.x, o.y - 30, o.x + 2, o.y - 48 - flick * 4);
+      ctx.quadraticCurveTo(o.x + 16, o.y - 34, o.x + 11, o.y - 18);
+      ctx.fill();
+      ctx.fillStyle = "#fff4c2";
+      ctx.beginPath();
+      ctx.moveTo(o.x - 4, o.y - 20);
+      ctx.quadraticCurveTo(o.x - 2, o.y - 34, o.x + 1, o.y - 40 - flick * 2);
+      ctx.quadraticCurveTo(o.x + 6, o.y - 30, o.x + 4, o.y - 20);
+      ctx.fill();
+      ctx.fillStyle = "#1a1024";
+      ctx.beginPath();
+      ctx.moveTo(o.x - 16, o.y - 18);
+      ctx.lineTo(o.x + 16, o.y - 18);
+      ctx.quadraticCurveTo(o.x + 13, o.y - 2, o.x, o.y);
+      ctx.quadraticCurveTo(o.x - 13, o.y - 2, o.x - 16, o.y - 18);
+      ctx.fill();
+      ctx.fillStyle = "#ffcf3a";
+      ctx.fillRect(o.x - 17, o.y - 20, 34, 4);
+      ctx.strokeStyle = "#ffcf3a";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(o.x - 17, o.y - 14, 5, Math.PI * .6, Math.PI * 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.arc(o.x + 17, o.y - 14, 5, Math.PI * 1.5, Math.PI * .4); ctx.stroke();
+    });
+  }
+  function drawItems() {
+    var t = Date.now() / 300;
+    items.forEach(function (it, i) {
+      if (it.got) return;
+      var y = it.y + Math.sin(t + i) * 3;
+      ctx.save(); ctx.translate(it.x, y);
+      ctx.fillStyle = "rgba(255,207,58,.25)"; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ff7a2f"; ctx.beginPath(); ctx.moveTo(-9, 8); ctx.lineTo(0, -11); ctx.lineTo(9, 8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ffcf3a"; ctx.beginPath(); ctx.moveTo(-4, 5); ctx.lineTo(0, -4); ctx.lineTo(4, 5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+  }
+  function drawPlayer() {
+    var x = P.x, y = P.y, s = P.dir;
+    var run = (P.state === "run") ? Math.floor(P.t * 10) % 2 : 0;
+    ctx.save(); ctx.translate(x, y); if (s < 0 && P.state !== "climb") ctx.scale(-1, 1);
+    if (P.state === "jump") ctx.scale(.94, 1.06);
+    if (P.stun > 0 && Math.floor(P.stun * 20) % 2) ctx.globalAlpha = .4;
+    // sombra
+    ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(-10, -2, 20, 3);
+    if (P.state === "climb") {
+      var c = Math.floor(P.y / 8) % 2;
+      rect(-7, -14 - c * 2, 5, 12, "#2b2d42"); rect(2, -14 + c * 2 - 2, 5, 12, "#2b2d42");
+      rect(-9, -34, 18, 20, "#2a9d8f"); rect(-12, -40 + c * 3, 4, 12, "#f1c27d"); rect(8, -40 - c * 3 + 3, 4, 12, "#f1c27d");
+      rect(-7, -48, 14, 14, "#f1c27d"); rect(-8, -50, 16, 6, "#e63946");
+    } else {
+      // piernas
+      if (P.state === "jump") { rect(-7, -14, 5, 10, "#2b2d42"); rect(3, -16, 5, 9, "#2b2d42"); }
+      else if (run) { rect(-9, -14, 5, 14, "#2b2d42"); rect(4, -12, 5, 12, "#2b2d42"); }
+      else { rect(-6, -14, 5, 14, "#2b2d42"); rect(2, -14, 5, 14, "#2b2d42"); }
+      rect(-7, -2, 7, 3, "#111"); rect(2, -2, 7, 3, "#111");
+      // cuerpo
+      rect(-9, -34, 18, 21, "#2a9d8f"); rect(-9, -20, 18, 3, "#1d6f66");
+      // brazo
+      if (P.state === "win") { rect(6, -50, 5, 18, "#f1c27d"); rect(-11, -50, 5, 18, "#f1c27d"); }
+      else rect(5, -32 + run * 2, 9, 5, "#f1c27d");
+      // cabeza
+      rect(-7, -48, 14, 14, "#f1c27d"); rect(2, -44, 3, 3, "#111");
+      rect(-8, -51, 17, 6, "#e63946"); rect(4, -47, 9, 3, "#e63946");
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  var lavaDrops = [];
+  function drawEruption(dt) {
+    if (erupt < 0) return;
+    var cx = 180, lip = 136;
+    function birth(y) {
+      var depth = (y - lip) / (VH - lip);
+      var lane = Math.random();
+      var x = cx + (Math.random() - .5) * 14;
+      var vx = (Math.random() - .5) * 16;
+      if (lane < .4) { x = cx - 10 - depth * 150; vx = -30 - Math.random() * 20; }
+      else if (lane < .8) { x = cx + 10 + depth * 150; vx = 30 + Math.random() * 20; }
+      return { x: x, y: y, vx: vx, vy: 70 + Math.random() * 110, r: 2.6 + Math.random() * 3.6 };
+    }
+    if (!lavaDrops.length) {
+      for (var i = 0; i < 78; i++) lavaDrops.push(birth(lip + Math.random() * (VH - lip)));
+    }
+    lavaDrops.forEach(function (d) {
+      d.vy += 220 * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      if (d.y > VH + 8) {
+        var again = birth(lip);
+        d.x = again.x; d.y = again.y; d.vx = again.vx; d.vy = again.vy; d.r = again.r;
+      }
+      ctx.fillStyle = "#ff7a2f";
+      ctx.beginPath();
+      ctx.ellipse(d.x, d.y, d.r * .7, d.r * 1.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffcf3a";
+      ctx.beginPath();
+      ctx.ellipse(d.x, d.y - d.r * .4, d.r * .26, d.r * .42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+  function drawParticles(dt) {
+    particles = particles.filter(function (p) { p.life -= dt; return p.life > 0; });
+    particles.forEach(function (p) { p.vy += 600 * dt; p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalAlpha = Math.max(0, p.life / .6); rect(p.x, p.y, 4, 4, p.col); });
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(t) {
+    var dt = Math.min(.033, (t - (last || t)) / 1000); last = t;
+    update(dt);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#1a0d2e"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    if (erupt >= 0) erupt += dt;
+    drawBg(); drawFloors(); drawObstacles(); drawItems(); drawEruption(dt); drawPlayer(); drawParticles(dt);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

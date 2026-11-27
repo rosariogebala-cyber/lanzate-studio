@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pingüi Helados · Ruleta (demo)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: "Trebuchet MS", "Avenir Next", system-ui, sans-serif; color: #2b1b3d; background: linear-gradient(180deg, #bff3e6 0%, #fff4e8 60%, #ffd9e6 100%); user-select: none; }
+  .ad { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 6vh 6vw 4vh; }
+  .drip { position: absolute; inset: 0 0 auto; height: 9vh; background: radial-gradient(circle at 10% 0, #ff6fa1 0 38%, transparent 39%) 0 0/16vw 9vh repeat-x, #ff6fa1; clip-path: polygon(0 0,100% 0,100% 40%,92% 70%,84% 45%,74% 85%,64% 50%,52% 75%,42% 45%,30% 90%,20% 50%,10% 72%,0 45%); }
+  .logo { position: relative; z-index: 1; margin-top: 3vh; text-align: center; }
+  .logo b { display: block; font-size: 8.5vmin; letter-spacing: -.02em; color: #2b1b3d; }
+  .logo b span { color: #ff4f8b; }
+  .logo small { font-size: 3.2vmin; letter-spacing: .3em; text-transform: uppercase; color: #3a9e86; font-weight: 700; }
+  h1 { margin-top: 2.4vh; text-align: center; font-size: 5.6vmin; line-height: 1.1; }
+  h1 em { font-style: normal; color: #ff4f8b; }
+  .wheel-wrap { position: relative; width: min(78vw, 44vh); aspect-ratio: 1; margin-top: 3vh; }
+  .pointer { position: absolute; left: 50%; top: -3%; z-index: 3; width: 11%; aspect-ratio: .8; translate: -50% 0; background: #2b1b3d; clip-path: polygon(50% 100%, 0 0, 100% 0); filter: drop-shadow(0 3px 2px rgba(0,0,0,.2)); }
+  svg.wheel { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 2.2vmin #fff, 0 0 0 3.2vmin #2b1b3d, 0 3vh 6vh rgba(43,27,61,.25); transition: transform 4.6s cubic-bezier(.16,.84,.12,1); will-change: transform; }
+  .hub { position: absolute; left: 50%; top: 50%; width: 20%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #fff; border: 1.4vmin solid #2b1b3d; display: grid; place-items: center; font-size: 6vmin; }
+  .cta { margin-top: auto; padding: 2.2vh 9vw; border: 0; border-radius: 99px; background: #2b1b3d; color: #fff; font: 700 5vmin/1 inherit; font-family: inherit; box-shadow: 0 1.4vh 0 #ff4f8b; cursor: pointer; animation: bob 1.4s ease-in-out infinite; }
+  .cta:active { transform: translateY(1vh); box-shadow: 0 .4vh 0 #ff4f8b; }
+  .hand { position: absolute; right: 18%; bottom: 7%; font-size: 9vmin; animation: tap 1.4s ease-in-out infinite; pointer-events: none; }
+  .legal { margin-top: 1.6vh; font-size: 2.4vmin; opacity: .6; text-align: center; }
+  @keyframes bob { 50% { transform: translateY(-.8vh); } }
+  @keyframes tap { 50% { transform: translate(-1vw, -1.5vh) scale(.9); } }
+  /* Endcard */
+  .end { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6vh; padding: 8vw; text-align: center; background: radial-gradient(circle at 50% 35%, #fff 0 30%, #ffd9e6 70%); opacity: 0; pointer-events: none; transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); transform: scale(1.04); }
+  .end.on { opacity: 1; pointer-events: auto; transform: none; }
+  .end .prize { font-size: 22vmin; animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+  .end h2 { font-size: 7.5vmin; line-height: 1.05; }
+  .end h2 span { color: #ff4f8b; }
+  .end p { font-size: 4vmin; max-width: 80%; }
+  .end .cta { margin-top: 1vh; animation: none; }
+  .confetti { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .confetti i { position: absolute; top: -5%; width: 2vmin; height: 3.4vmin; border-radius: 1px; animation: fall linear forwards; }
+  @keyframes pop { from { transform: scale(.2) rotate(-20deg); opacity: 0; } }
+  @keyframes fall { to { transform: translateY(115vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+<script>var clickTag = "#";</script>
+<div class="ad">
+  <div class="drip"></div>
+  <div class="logo"><b>Pingüi <span>Helados</span></b><small>Heladería artesanal</small></div>
+  <h1>¡Girá la ruleta<br>y <em>ganá tu helado!</em></h1>
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <svg class="wheel" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+    <div class="hub">🍦</div>
+  </div>
+  <button class="cta" type="button" id="spin">GIRAR</button>
+  <span class="hand" id="hand">👆</span>
+  <p class="legal">Demo con marca ficticia · Lanzate Ads</p>
+  <div class="end" id="end">
+    <div class="prize" id="prizeIcon">🍨</div>
+    <h2>¡Ganaste<br><span id="prizeText">2x1 en cucuruchos!</span></h2>
+    <p>Mostrá este cupón en cualquier local Pingüi.</p>
+    <button class="cta" type="button" id="exit">CANJEAR AHORA</button>
+  </div>
+</div>
+<script>
+(function () {
+  var prizes = [
+    ["2x1 en cucuruchos!", "🍦", "#ff6fa1"], ["un topping gratis!", "🍫", "#fff4e8"], ["un cuarto kilo!", "🍨", "#3ddbb5"], ["un batido gratis!", "🥤", "#ffe066"],
+    ["2x1 en cucuruchos!", "🍦", "#ff6fa1"], ["un topping gratis!", "🍫", "#fff4e8"], ["un cuarto kilo!", "🍨", "#3ddbb5"], ["un batido gratis!", "🥤", "#ffe066"]
+  ];
+  var svg = document.querySelector(".wheel"), n = prizes.length, step = 360 / n, html = "";
+  prizes.forEach(function (p, i) {
+    var a0 = (i * step - 90 - step / 2) * Math.PI / 180, a1 = ((i + 1) * step - 90 - step / 2) * Math.PI / 180;
+    html += '<path d="M0 0 L' + 100 * Math.cos(a0) + " " + 100 * Math.sin(a0) + " A100 100 0 0 1 " + 100 * Math.cos(a1) + " " + 100 * Math.sin(a1) + 'Z" fill="' + p[2] + '" stroke="#2b1b3d" stroke-width="1.5"/>';
+    var am = (i * step - 90) * Math.PI / 180;
+    html += '<text x="' + 64 * Math.cos(am) + '" y="' + 64 * Math.sin(am) + '" font-size="26" text-anchor="middle" dominant-baseline="central">' + p[1] + "</text>";
+  });
+  svg.innerHTML = html;
+  var spinning = false, rot = 0;
+  function spin() {
+    if (spinning) return;
+    spinning = true;
+    document.getElementById("hand").style.display = "none";
+    var win = Math.floor(Math.random() * n);
+    rot += 360 * 5 + (360 - win * step) - (rot % 360);
+    svg.style.transform = "rotate(" + rot + "deg)";
+    setTimeout(function () { endcard(prizes[win]); }, 4900);
+  }
+  function endcard(p) {
+    document.getElementById("prizeText").textContent = p[0];
+    document.getElementById("prizeIcon").textContent = p[1];
+    var end = document.getElementById("end");
+    end.classList.add("on");
+    var c = document.createElement("div"); c.className = "confetti";
+    for (var i = 0; i < 40; i++) {
+      var e = document.createElement("i");
+      e.style.left = Math.random() * 100 + "%";
+      e.style.background = ["#ff6fa1", "#3ddbb5", "#ffe066", "#2b1b3d"][i % 4];
+      e.style.animationDuration = 1.8 + Math.random() * 2 + "s";
+      e.style.animationDelay = Math.random() * .6 + "s";
+      c.appendChild(e);
+    }
+    end.appendChild(c);
+  }
+  document.getElementById("spin").addEventListener("click", spin);
+  svg.addEventListener("click", spin);
+  document.getElementById("exit").addEventListener("click", function () { window.open(window.clickTag, "_blank"); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zumbo e-bikes · Banner (demo)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: Inter, "Avenir Next", "Helvetica Neue", Arial, sans-serif; cursor: pointer; -webkit-font-smoothing: antialiased; }
+  .ad { position: relative; width: 100%; height: 100%; overflow: hidden; display: grid; }
+  .scene { display: none; }
+  body.vA .sA, body.vB .sB, body.vC .sC { display: contents; }
+  .bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .copy, .art, .cta-wrap { position: relative; z-index: 1; min-width: 0; min-height: 0; }
+  .copy { grid-area: copy; display: flex; flex-direction: column; align-items: flex-start; gap: .35em; }
+  .art { grid-area: art; display: grid; place-items: center; }
+  .art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .cta-wrap { grid-area: cta; display: flex; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: .4em; font-weight: 800; font-size: .3em; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+  h1 { font-size: 1em; white-space: nowrap; font-weight: 900; letter-spacing: -.05em; line-height: .92; }
+  h1 em { font-style: normal; }
+  .cta { display: inline-block; font-weight: 900; letter-spacing: .02em; white-space: nowrap; line-height: 1; padding: .8em 1.3em; }
+  .tag { position: absolute; z-index: 3; right: 6px; bottom: 3px; font: 9px system-ui, sans-serif; opacity: .55; }
+
+  /* ---------- Entradas suaves (una vez) + pulso del CTA ---------- */
+  .eyebrow, h1 .l, .chip, .cta { opacity: 0; animation: up .9s cubic-bezier(.22,1,.36,1) both; }
+  .eyebrow { animation-delay: .1s; }
+  h1 .l { display: block; }
+  h1 .l:nth-child(1) { animation-delay: .25s; } h1 .l:nth-child(2) { animation-delay: .4s; }
+  .chip { animation-delay: .7s; }
+  .cta { animation: pop .8s cubic-bezier(.34,1.56,.64,1) 1s both, pulse 2.6s ease-in-out 2.4s infinite; }
+  @keyframes up { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  @keyframes pulse { 0%, 100% { transform: none; } 50% { transform: scale(1.06); } }
+
+  /* ================= A · Noche eléctrica ================= */
+  body.vA { background: #0b0d1f; color: #fff; }
+  .vA .bg { background: radial-gradient(120% 80% at 100% 100%, #1b1f45 0%, transparent 60%), #0b0d1f; }
+  .vA .bg::before { content: ""; position: absolute; inset: -50%; background: repeating-linear-gradient(115deg, transparent 0 38px, rgba(198,255,61,.05) 38px 40px); animation: slide 3s linear infinite; }
+  @keyframes slide { to { transform: translateX(-80px); } }
+  .vA .eyebrow { color: #c6ff3d; border: .12em solid #c6ff3d; border-radius: 99px; padding: .45em .9em; }
+  .vA h1 em { color: #c6ff3d; }
+  .vA .cta { background: #c6ff3d; color: #0b0d1f; border-radius: 99px; box-shadow: 0 0 0 0 rgba(198,255,61,.5); }
+  .vA .trail { stroke-dasharray: 60 30; animation: dash .6s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -90; } }
+  .vA .bus { animation: back 6s ease-in-out infinite alternate; }
+  @keyframes back { from { transform: translateX(0); } to { transform: translateX(14px); } }
+  .vA .rider { animation: ride 3s ease-in-out infinite alternate; }
+  @keyframes ride { from { transform: translateX(-6px); } to { transform: translateX(8px); } }
+  .vA .wheel { transform-box: fill-box; transform-origin: center; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ================= B · Mapa de subte ================= */
+  body.vB { background: #f4efe6; color: #1a1a1a; }
+  .vB .bg { background: radial-gradient(circle, rgba(26,26,26,.07) 1px, transparent 1.5px) 0 0/14px 14px, #f4efe6; }
+  .vB .eyebrow { color: #1a1a1a; }
+  .vB .eyebrow b { display: inline-block; width: 1em; height: 1em; border-radius: 50%; background: #e63b2e; }
+  .vB h1 em { color: #2f4bff; }
+  .vB .chip { display: inline-block; background: #1a1a1a; color: #fff; font-weight: 900; font-size: .34em; padding: .4em .7em; border-radius: .35em; }
+  .vB .cta { background: #e63b2e; color: #fff; border-radius: .4em; }
+  .vB .line { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1.6s cubic-bezier(.65,0,.35,1) forwards; }
+  .vB .line.l2 { animation-delay: .3s; } .vB .line.l3 { animation-delay: .5s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .vB .stn { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pop .5s cubic-bezier(.34,1.56,.64,1) 1.4s forwards; }
+
+  /* ================= C · Una carga ================= */
+  body.vC { background: #3b1f8f; color: #fff; }
+  .vC .bg { background: linear-gradient(160deg, #3b1f8f 0%, #7a2fb8 48%, #ff6a5c 100%); }
+  .vC .bg::before, .vC .bg::after { content: ""; position: absolute; border-radius: 50%; filter: blur(30px); opacity: .5; animation: float 7s ease-in-out infinite alternate; }
+  .vC .bg::before { width: 60%; aspect-ratio: 1; right: -20%; top: -20%; background: #ff9b6a; }
+  .vC .bg::after { width: 50%; aspect-ratio: 1; left: -20%; bottom: -20%; background: #5b3dff; animation-delay: -3s; }
+  @keyframes float { to { transform: translate(8%, 10%) scale(1.1); } }
+  .vC .eyebrow { color: #ffd84d; }
+  .vC h1 em { color: #ffd84d; }
+  .vC .cta { background: #fff; color: #3b1f8f; border-radius: 99px; }
+  .vC .fill { transform-box: fill-box; transform-origin: left; animation: charge 2.2s cubic-bezier(.65,0,.35,1) .6s both; }
+  @keyframes charge { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+  .vC .bolt { animation: blink 1.2s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  .vB h1 { font-size: .8em; }
+  @media (min-aspect-ratio: 3/4) { .vB h1 { font-size: .9em; } }
+  /* ================= Layouts por formato ================= */
+  /* Verticales: 300x600, 160x600 */
+  .ad { grid-template-areas: "copy" "art" "cta"; grid-template-rows: auto 1fr auto; padding: 9vw 8vw 10vw; font-size: 17vw; gap: 4vw; }
+  .cta { font-size: .32em; }
+  @media (max-aspect-ratio: 1/3) { .ad { font-size: 17vw; padding: 10vw 8vw 12vw; } .eyebrow { font-size: .34em; letter-spacing: .06em; } .cta { font-size: .36em; padding: .8em 1em; } .vA .eyebrow { padding: .4em .6em; } }
+  /* Cuadrado: 300x250 */
+  @media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 2/1) {
+    .ad { grid-template-areas: "copy copy" "cta art"; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; padding: 6vw 6.5vw 5vw; font-size: 11vw; gap: 2vw; }
+    .cta-wrap { align-items: flex-end; } .cta { font-size: .34em; }
+    .art { margin-right: -3vw; }
+  }
+  /* Horizontales: 970x250 */
+  @media (min-aspect-ratio: 2/1) {
+    .ad { grid-template-areas: "copy art cta"; grid-template-columns: auto 1fr auto; grid-template-rows: 1fr; align-items: center; padding: 0 3.5vw; font-size: 21vh; column-gap: 3vw; }
+    .copy { justify-content: center; } .art { height: 82%; align-self: center; } .cta { font-size: .3em; }
+  }
+  /* 728x90 */
+  @media (min-aspect-ratio: 6/1) {
+    .ad { font-size: 36vh; padding: 0 2.4vw; column-gap: 2vw; }
+    .chip { font-size: .4em; }
+    .eyebrow { display: none; }
+    h1 .l { display: inline; } h1 .l + .l::before { content: " "; }
+    .copy { flex-direction: row; align-items: center; gap: .3em; }
+    .art { height: 90%; } .cta { font-size: .34em; }
+  }
+</style>
+</head>
+<body>
+<script>var clickTag = "#"; var m = /[?&]v=(\d)/.exec(location.search); document.body.classList.add("v" + ("ABC".charAt(((m ? +m[1] : 1) - 1)) || "A"));</script>
+<div class="ad" onclick="window.open(window.clickTag,'_blank')">
+
+  <!-- A · Noche eléctrica -->
+  <div class="scene sA">
+    <div class="bg"></div>
+    <div class="copy">
+      <span class="eyebrow">⚡ Zumbo e-bikes</span>
+      <h1><span class="l">Ganale al</span><span class="l"><em>tráfico.</em></span></h1>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <g class="bus"><rect x="150" y="30" width="160" height="92" rx="14" fill="#262a52"/><rect x="166" y="46" width="34" height="26" rx="4" fill="#3a3f72"/><rect x="208" y="46" width="34" height="26" rx="4" fill="#3a3f72"/><rect x="250" y="46" width="34" height="26" rx="4" fill="#3a3f72"/><circle cx="190" cy="124" r="12" fill="#14162e"/><circle cx="270" cy="124" r="12" fill="#14162e"/></g>
+        <g class="bus" style="animation-delay:-2s"><rect x="230" y="70" width="110" height="64" rx="12" fill="#1d2045"/><circle cx="262" cy="136" r="10" fill="#14162e"/></g>
+        <path class="trail" d="M-40 138H70" stroke="#c6ff3d" stroke-width="7" stroke-linecap="round"/>
+        <path class="trail" d="M-40 154H40" stroke="#c6ff3d" stroke-width="5" stroke-linecap="round" opacity=".5" style="animation-delay:-.3s"/>
+        <path class="trail" d="M-40 118H30" stroke="#c6ff3d" stroke-width="4" stroke-linecap="round" opacity=".35" style="animation-delay:-.15s"/>
+        <g class="rider" transform="translate(40 52)">
+          <g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="scale(.82)">
+            <circle class="wheel" cx="45" cy="80" r="32" stroke-dasharray="40 10"/><circle class="wheel" cx="175" cy="80" r="32" stroke-dasharray="40 10"/>
+            <path d="M45 80l40-44h60l30 44M85 36l25 44h-65M110 80l35-44M80 22h24M145 36l-6-18h18"/>
+            <rect x="92" y="44" width="34" height="16" rx="5" fill="#c6ff3d" stroke="none"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="cta-wrap"><span class="cta">PROBALA GRATIS →</span></div>
+  </div>
+
+  <!-- B · Mapa de subte -->
+  <div class="scene sB">
+    <div class="bg"></div>
+    <div class="copy">
+      <span class="eyebrow"><b></b> Zumbo · Línea Urbana</span>
+      <h1><span class="l">Caballito</span><span class="l">→ <em>Palermo</em></span></h1>
+      <span class="chip">⏱ 18 min</span>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <path class="line l2" d="M-20 60H110Q130 60 140 80L160 120Q170 140 190 140H320" fill="none" stroke="#e63b2e" stroke-width="9" stroke-linecap="round"/>
+        <path class="line l3" d="M220 -20V190" fill="none" stroke="#f2b705" stroke-width="9" stroke-linecap="round"/>
+        <path id="ruta" class="line" d="M30 140H80Q100 140 110 120L150 45Q160 28 180 28H280" fill="none" stroke="#2f4bff" stroke-width="9" stroke-linecap="round"/>
+        <circle class="stn" cx="30" cy="140" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="5"/>
+        <circle class="stn" cx="220" cy="28" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="5" style="animation-delay:1.5s"/>
+        <circle class="stn" cx="280" cy="28" r="11" fill="#2f4bff" stroke="#1a1a1a" stroke-width="5" style="animation-delay:1.6s"/>
+        <g>
+          <circle r="16" fill="#1a1a1a"/>
+          <g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="scale(.1) translate(-110 -60)"><circle cx="45" cy="80" r="32"/><circle cx="175" cy="80" r="32"/><path d="M45 80l40-44h60l30 44M85 36l25 44h-65M110 80l35-44"/></g>
+          <animateMotion dur="5s" begin="1.2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.75;1" calcMode="spline" keySplines=".65 0 .35 1;0 0 1 1"><mpath href="#ruta"/></animateMotion>
+        </g>
+      </svg>
+    </div>
+    <div class="cta-wrap"><span class="cta">ARMÁ TU RUTA →</span></div>
+  </div>
+
+  <!-- C · Una carga, toda la semana -->
+  <div class="scene sC">
+    <div class="bg"></div>
+    <div class="copy">
+      <span class="eyebrow">⚡ Zumbo Urbana</span>
+      <h1><span class="l">1 carga.</span><span class="l"><em>7 días.</em></span></h1>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <rect x="8" y="40" width="150" height="84" rx="18" fill="none" stroke="#fff" stroke-width="8"/>
+        <rect x="162" y="66" width="12" height="32" rx="4" fill="#fff"/>
+        <rect class="fill" x="20" y="52" width="104" height="60" rx="9" fill="#ffd84d"/>
+        <text x="72" y="96" text-anchor="middle" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="34" fill="#3b1f8f" letter-spacing="-1.5">60 km</text>
+        <path class="bolt" d="M140 18l-14 22h12l-8 20 20-28h-12l8-14z" fill="#ffd84d"/>
+        <g transform="translate(184 68) scale(.5)" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><circle cx="45" cy="80" r="32"/><circle cx="175" cy="80" r="32"/><path d="M45 80l40-44h60l30 44M85 36l25 44h-65M110 80l35-44M80 22h24M145 36l-6-18h18"/><rect x="92" y="44" width="34" height="16" rx="5" fill="#ffd84d" stroke="none"/></g>
+      </svg>
+    </div>
+    <div class="cta-wrap"><span class="cta">CONOCÉ LA URBANA →</span></div>
+  </div>
+
+  <span class="tag">Demo · marca ficticia</span>
+</div>
+</body>
+</html>

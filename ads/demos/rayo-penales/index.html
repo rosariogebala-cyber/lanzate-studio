@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rayo Sport · Penales (demo)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #071a3a; touch-action: manipulation; user-select: none; }
+  body { font-family: "Arial Black", "Avenir Next", system-ui, sans-serif; color: #fff; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ui { position: absolute; inset: 0; pointer-events: none; }
+  .top { position: absolute; left: 0; right: 0; top: 2.6vh; display: flex; flex-direction: column; align-items: center; gap: 1vh; }
+  .logo { display: flex; align-items: center; gap: 2vmin; font-size: 5.6vmin; line-height: .82; letter-spacing: -.03em; font-style: italic; text-shadow: 0 .4vmin 0 #00a2ff; }
+  .logo b { display: block; color: #d7ff3a; font-weight: inherit; }
+  .bolt { width: 13vmin; height: auto; overflow: visible; filter: drop-shadow(0 .5vmin 0 #00a2ff); transform-origin: 50% 30%; animation: buzz 1.7s ease-in-out infinite; }
+  .bolt .core { fill: #fff; opacity: 0; animation: flash 1.7s ease-in-out infinite; }
+  .bolt .spark { transform-box: fill-box; transform-origin: center; opacity: 0; animation: spark 1.7s ease-in-out infinite; }
+  .msg { font: 800 4.6vmin/1.1 system-ui, sans-serif; text-align: center; text-shadow: 0 .4vmin 0 rgba(0,0,0,.4); }
+  .shots { display: flex; gap: 1.6vmin; }
+  .shots i { width: 4.2vmin; height: 4.2vmin; border-radius: 50%; border: .6vmin solid #fff; opacity: .9; }
+  .shots i.goal { background: #d7ff3a; border-color: #d7ff3a; }
+  .shots i.miss { background: #ff4d6d; border-color: #ff4d6d; }
+  .flash { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 15vmin; font-style: italic; color: #d7ff3a; text-shadow: 0 1vmin 0 #00a2ff; opacity: 0; transform: scale(.6); transition: opacity .2s, transform .3s cubic-bezier(.2,1.6,.4,1); }
+  .flash.on { opacity: 1; transform: none; }
+  .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; padding: 8vw; text-align: center; background: radial-gradient(circle at 50% 30%, #00a2ff 0, #0b3d91 45%, #071a3a 100%); pointer-events: auto; opacity: 0; transition: opacity .6s cubic-bezier(.22,1,.36,1); }
+  .end.hidden { pointer-events: none; }
+  .end.on { opacity: 1; }
+  .end .logo { flex-direction: column; gap: 1.4vh; font-size: 8.4vmin; animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+  .end .bolt { width: 26vmin; }
+  .end h2 { font-size: 8vmin; line-height: 1; font-style: italic; }
+  .end h2 span { color: #d7ff3a; }
+  .end p { font: 600 4vmin/1.3 system-ui, sans-serif; opacity: .9; }
+  .cta { padding: 2.2vh 9vw; border: 0; border-radius: 99px; background: #d7ff3a; color: #071a3a; font: 900 4.8vmin/1 inherit; font-family: inherit; cursor: pointer; box-shadow: 0 1.2vh 0 #8fae13; }
+  .legal { position: absolute; bottom: 1.2vh; left: 0; right: 0; text-align: center; font: 2.3vmin system-ui, sans-serif; opacity: .55; }
+  @keyframes pop { from { transform: scale(.2) rotate(15deg); opacity: 0; } }
+  @keyframes buzz {
+    0%, 58%, 100% { transform: rotate(-10deg); }
+    64% { transform: rotate(12deg) translateY(-1.2vmin) scale(1.16); }
+    70% { transform: rotate(-16deg) scale(.9); }
+    78% { transform: rotate(-6deg) scale(1.08); }
+    86% { transform: rotate(-10deg); }
+  }
+  @keyframes flash { 0%, 62%, 74%, 100% { opacity: 0; } 66% { opacity: .9; } }
+  @keyframes spark {
+    0%, 58% { transform: scale(0); opacity: 0; }
+    66% { transform: scale(1.3) translate(1px, -3px); opacity: 1; }
+    86% { transform: scale(.3) translate(6px, -8px); opacity: 0; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<script>var clickTag = "#";</script>
+<canvas id="c"></canvas>
+<div class="ui">
+  <div class="top">
+    <div class="logo">
+      <svg class="bolt" viewBox="0 0 44 60" aria-hidden="true">
+        <path fill="#00a2ff" d="M28 4L12 28h10L8 58l30-36H24L36 4H28z"/>
+        <path fill="#d7ff3a" d="M26 1L10 25h10L6 56l32-36H24L34 1H26z"/>
+        <path class="core" d="M26 1L10 25h10L6 56l32-36H24L34 1H26z"/>
+        <circle class="spark" cx="36" cy="4" r="3.2" fill="#fff"/>
+      </svg>
+      <span>RAYO<b>SPORT</b></span>
+    </div>
+    <p class="msg" id="msg">Tocá el arco para patear</p>
+    <div class="shots" id="shots"><i></i><i></i><i></i></div>
+  </div>
+  <div class="flash" id="flash">¡GOL!</div>
+  <div class="end hidden" id="end">
+    <div class="logo">
+      <svg class="bolt" viewBox="0 0 44 60" aria-hidden="true">
+        <path fill="#00a2ff" d="M28 4L12 28h10L8 58l30-36H24L36 4H28z"/>
+        <path fill="#d7ff3a" d="M26 1L10 25h10L6 56l32-36H24L34 1H26z"/>
+        <path class="core" d="M26 1L10 25h10L6 56l32-36H24L34 1H26z"/>
+        <circle class="spark" cx="36" cy="4" r="3.2" fill="#fff"/>
+      </svg>
+      <span>RAYO<b>SPORT</b></span>
+    </div>
+    <h2 id="endTitle">¡<span id="goals">3</span> goles!<br>Sos un rayo.</h2>
+    <p>Rayo Sport te recarga para el segundo&nbsp;tiempo.</p>
+    <button class="cta" id="exit" type="button">PEDILO YA</button>
+  </div>
+  <p class="legal">Demo con marca ficticia · Lanzate Ads</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var cv = document.getElementById("c"), ctx = cv.getContext("2d");
+  var VW = 360, VH = 640, scale = 1, ox = 0, oy = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+  function resize() { var w = innerWidth, h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; scale = Math.min(w / VW, h / VH); ox = (w - VW * scale) / 2; oy = (h - VH * scale) / 2; }
+  addEventListener("resize", resize); resize();
+
+  var GOAL = { x: 40, y: 200, w: 280, h: 120 };
+  var keeper = { x: 180, tx: 180, dive: 0, side: 0 };
+  var ball = null, shot = 0, goals = 0, busy = false, done = false, dragging = false, t0 = performance.now();
+  var aimX = 230, aimY = 248;
+  var dots = document.querySelectorAll("#shots i");
+
+  function toLocal(e) { return { x: (e.clientX - ox) / scale, y: (e.clientY - oy) / scale }; }
+  function clampAim(p) {
+    return {
+      x: Math.max(GOAL.x + 16, Math.min(GOAL.x + GOAL.w - 16, p.x)),
+      y: Math.max(GOAL.y + 16, Math.min(GOAL.y + GOAL.h - 16, p.y))
+    };
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (done || busy || e.target.id === "exit") return;
+    dragging = true;
+    var a = clampAim(toLocal(e));
+    aimX = a.x; aimY = a.y;
+  });
+  document.addEventListener("pointermove", function (e) {
+    if (!dragging || done || busy) return;
+    var a = clampAim(toLocal(e));
+    aimX = a.x; aimY = a.y;
+  });
+  document.addEventListener("pointerup", function (e) {
+    if (!dragging || done || busy || e.target.id === "exit") return;
+    dragging = false;
+    var a = clampAim(toLocal(e));
+    aimX = a.x; aimY = a.y;
+    shoot(aimX, aimY);
+  });
+  document.addEventListener("pointercancel", function () { dragging = false; });
+  function shoot(tx, ty) {
+    busy = true;
+    ball = { sx: 180, sy: 560, tx: tx, ty: ty, t: 0 };
+    // el arquero adivina: ataja 1 de cada 3 si el tiro va a su lado
+    var guess = [GOAL.x + 55, 180, GOAL.x + GOAL.w - 55][Math.floor(Math.random() * 3)];
+    if (shot === 1) guess = tx; // un tiro atajado para mostrar la mecánica
+    keeper.tx = guess; keeper.side = guess < 160 ? -1 : guess > 200 ? 1 : 0;
+  }
+  function result(isGoal) {
+    dots[shot].classList.add(isGoal ? "goal" : "miss");
+    if (isGoal) goals++;
+    var f = document.getElementById("flash");
+    f.textContent = isGoal ? "¡GOL!" : "¡ATAJÓ!"; f.style.color = isGoal ? "#d7ff3a" : "#ff4d6d"; f.classList.add("on");
+    setTimeout(function () {
+      f.classList.remove("on"); shot++; ball = null; keeper.tx = 180; keeper.side = 0; keeper.dive = 0; busy = false;
+      document.getElementById("msg").textContent = shot < 3 ? "Tiro " + (shot + 1) + " de 3" : "";
+      if (shot >= 3) end();
+    }, 1100);
+  }
+  function end() {
+    done = true;
+    document.getElementById("goals").textContent = goals;
+    if (goals < 2) document.getElementById("endTitle").innerHTML = "¡" + goals + " gol" + (goals === 1 ? "" : "es") + "!<br><span>Faltó energía.</span>";
+    var e = document.getElementById("end"); e.classList.remove("hidden"); requestAnimationFrame(function () { e.classList.add("on"); });
+  }
+  document.getElementById("exit").addEventListener("click", function () { window.open(window.clickTag, "_blank"); });
+
+  function update(dt) {
+    var follow = ball ? (ball.t > 0.1 ? 11 : 2.2) : 7;
+    keeper.x += (keeper.tx - keeper.x) * Math.min(1, dt * follow);
+    if (ball) {
+      ball.t += dt / .55;
+      if (ball.t > 0.1) keeper.dive = Math.min(1, keeper.dive + dt * 4.6);
+      if (ball.t >= 1 && !ball.done) {
+        ball.done = true;
+        var saved = Math.abs(ball.tx - keeper.x) < 46 && ball.ty > GOAL.y + 10;
+        ball.saved = saved;
+        result(!saved);
+      }
+    } else if (!done) {
+      var elapsed = (performance.now() - t0) / 1000;
+      keeper.tx = 180 + Math.sin(elapsed * 1.25) * 64;
+      keeper.side = 0;
+      keeper.dive = Math.max(0, keeper.dive - dt * 6);
+      if (!dragging) {
+        var corners = [
+          [GOAL.x + 34, GOAL.y + 22],
+          [GOAL.x + GOAL.w - 34, GOAL.y + 22],
+          [GOAL.x + GOAL.w - 34, GOAL.y + GOAL.h - 26],
+          [GOAL.x + 34, GOAL.y + GOAL.h - 26]
+        ];
+        var u = (elapsed % 3.2) / 3.2 * 4;
+        var i = Math.floor(u) % 4;
+        var t = u - Math.floor(u);
+        var t2 = t * t, t3 = t2 * t;
+        function at(k) { return corners[(k % 4 + 4) % 4]; }
+        function cr(a, b, c, d) {
+          return 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        }
+        var p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+        aimX = cr(p0[0], p1[0], p2[0], p3[0]);
+        aimY = cr(p0[1], p1[1], p2[1], p3[1]);
+      }
+    }
+  }
+  function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  function draw() {
+    // tribuna y luces
+    var g = ctx.createLinearGradient(0, 0, 0, 330); g.addColorStop(0, "#071a3a"); g.addColorStop(1, "#0b3d91");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, 330);
+    for (var i = 0; i < 90; i++) { var x = (i * 37) % 360, y = 120 + (i * 53) % 90; rect(x, y, 3, 3, ["#00a2ff", "#d7ff3a", "#fff", "#1b4f9c"][i % 4]); }
+    // pasto
+    var gg = ctx.createLinearGradient(0, 300, 0, VH); gg.addColorStop(0, "#1f8a3a"); gg.addColorStop(1, "#0f5a22");
+    ctx.fillStyle = gg; ctx.fillRect(0, 300, VW, VH - 300);
+    for (var s = 0; s < 6; s++) { ctx.fillStyle = s % 2 ? "rgba(255,255,255,.04)" : "transparent"; ctx.fillRect(0, 300 + s * 57, VW, 57); }
+    ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(10, 330); ctx.lineTo(350, 330); ctx.moveTo(60, 330); ctx.lineTo(30, 430); ctx.lineTo(330, 430); ctx.lineTo(300, 330); ctx.stroke();
+    ctx.beginPath(); ctx.arc(180, 560, 4, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+    // arco y red
+    ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1;
+    for (var nx = GOAL.x; nx <= GOAL.x + GOAL.w; nx += 14) { ctx.beginPath(); ctx.moveTo(nx, GOAL.y); ctx.lineTo(nx, GOAL.y + GOAL.h + 10); ctx.stroke(); }
+    for (var ny = GOAL.y; ny <= GOAL.y + GOAL.h + 10; ny += 14) { ctx.beginPath(); ctx.moveTo(GOAL.x, ny); ctx.lineTo(GOAL.x + GOAL.w, ny); ctx.stroke(); }
+    rect(GOAL.x - 6, GOAL.y - 6, GOAL.w + 12, 7, "#fff"); rect(GOAL.x - 6, GOAL.y - 6, 7, GOAL.h + 16, "#fff"); rect(GOAL.x + GOAL.w - 1, GOAL.y - 6, 7, GOAL.h + 16, "#fff");
+    // arquero
+    var kx = keeper.x, ky = GOAL.y + GOAL.h + 6;
+    var dive = keeper.dive, side = keeper.side || (keeper.tx < kx - 4 ? -1 : keeper.tx > kx + 4 ? 1 : 0);
+    var bob = (!ball && !done) ? Math.abs(Math.sin((performance.now() - t0) / 150)) * 5 : 0;
+    var crouch = ball && ball.t < 0.16 ? (1 - ball.t / 0.16) * 6 : 0;
+    ctx.save();
+    ctx.translate(kx, ky + crouch - bob);
+    ctx.rotate(side * dive * 1.05);
+    var step = (!ball && !done) ? Math.sin((performance.now() - t0) / 150) * 5 : side * dive * 8;
+    rect(-10 - step * .2, -22, 7, 22, "#111");
+    rect(3 + step * .2, -22, 7, 22, "#111");
+    rect(-14, -60, 28, 40, "#ff4d6d");
+    rect(-14, -46, 28, 4, "#fff");
+    var up = -64 - dive * 10;
+    var armL = -30 - (side < 0 ? dive * 16 : 0);
+    var armR = 14 + (side > 0 ? dive * 16 : 0);
+    var upL = up - (side < 0 ? dive * 10 : 0);
+    var upR = up - (side > 0 ? dive * 10 : 0);
+    rect(armL, upL, 16, 6, "#ffcf9a");
+    rect(armR, upR, 16, 6, "#ffcf9a");
+    rect(armL - 2, upL - 3, 10, 12, "#d7ff3a");
+    rect(armR + 8, upR - 3, 10, 12, "#d7ff3a");
+    rect(-9, -80, 18, 20, "#ffcf9a");
+    rect(-10, -84, 20, 8, "#4a2c1a");
+    rect(-5, -72, 3, 3, "#111");
+    rect(3, -72, 3, 3, "#111");
+    ctx.restore();
+    // pelota
+    var bx = 180, by = 560, r = 14;
+    if (ball) {
+      var t = Math.min(1, ball.t), e = 1 - Math.pow(1 - t, 2);
+      bx = ball.sx + (ball.tx - ball.sx) * e; by = ball.sy + (ball.ty - ball.sy) * e - Math.sin(t * Math.PI) * 40; r = 14 - 6 * e;
+      if (ball.done && ball.saved) { bx += (ball.tx < 180 ? -1 : 1) * 30 * (ball.t - 1); by += 60 * (ball.t - 1); }
+    }
+    if (!done || ball) {
+      ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(bx, (ball ? by + r : 572), r, r * .35, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#071a3a"; ctx.beginPath(); ctx.arc(bx, by, r * .35, 0, Math.PI * 2); ctx.fill();
+      for (var k = 0; k < 5; k++) { var a = k * 1.256 + (ball ? ball.t * 8 : 0); ctx.beginPath(); ctx.arc(bx + Math.cos(a) * r * .72, by + Math.sin(a) * r * .72, r * .18, 0, Math.PI * 2); ctx.fill(); }
+    }
+    // mano guía
+    if (!busy && !done) {
+      ctx.strokeStyle = "rgba(215,255,58,.92)";
+      ctx.setLineDash([7, 7]);
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(180, 548);
+      ctx.quadraticCurveTo((180 + aimX) / 2 + (aimX - 180) * .15, (548 + aimY) / 2 - 36, aimX, aimY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(215,255,58,.95)";
+      ctx.beginPath(); ctx.arc(aimX, aimY, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#071a3a";
+      ctx.beginPath(); ctx.arc(aimX, aimY, 3.5, 0, Math.PI * 2); ctx.fill();
+      if (shot === 0 && !dragging) {
+        ctx.font = "36px serif";
+        ctx.fillText("👆", aimX - 10, aimY - 18);
+      }
+    }
+  }
+  var last = 0;
+  function frame(t) {
+    var dt = Math.min(.033, (t - (last || t)) / 1000); last = t;
+    update(dt);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#071a3a"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

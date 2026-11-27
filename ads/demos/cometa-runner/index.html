@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cometa Cookies · Runner (demo)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #2b1055; touch-action: manipulation; user-select: none; }
+  body { font-family: "Avenir Next", "Trebuchet MS", system-ui, sans-serif; color: #fff; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ui { position: absolute; inset: 0; pointer-events: none; }
+  .hud { position: absolute; left: 5vw; right: 5vw; top: 2.6vh; display: flex; align-items: center; justify-content: space-between; gap: 3vw; font-weight: 800; font-size: 4vmin; }
+  .bar { flex: 1; height: 1.6vh; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd166, #ff8fab); }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 8vw; text-align: center; transition: opacity .4s; pointer-events: auto; }
+  .intro { justify-content: flex-start; padding-top: 12vh; }
+  .logo { font-weight: 900; font-size: 9vmin; letter-spacing: -.02em; line-height: .9; }
+  .logo span { display: block; font-size: 3.6vmin; letter-spacing: .4em; color: #ffd166; }
+  h1 { font-size: 6vmin; line-height: 1.1; }
+  h1 em { font-style: normal; color: #ffd166; }
+  .hint { margin-top: 16vh; font-weight: 800; font-size: 4.2vmin; color: #ffd166; animation: blink 1s ease-in-out infinite; }
+  .hidden { opacity: 0; pointer-events: none; }
+  .end { background: radial-gradient(circle at 50% 30%, #ff8fab 0, #7b2cbf 50%, #2b1055 100%); }
+  .cookie { width: 36vmin; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #f6c177, #c98a4b 70%); position: relative; box-shadow: 0 2vh 4vh rgba(0,0,0,.35); animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+  .cookie i { position: absolute; width: 5vmin; height: 5vmin; border-radius: 40%; background: #4a2511; }
+  .end h2 { font-size: 7.6vmin; line-height: 1.05; }
+  .end p { font-size: 4vmin; opacity: .9; }
+  .cta { padding: 2.2vh 9vw; border: 0; border-radius: 99px; background: #ffd166; color: #2b1055; font: 900 4.8vmin/1 inherit; font-family: inherit; cursor: pointer; box-shadow: 0 1.2vh 0 #b88a1f; }
+  .legal { position: absolute; bottom: 1.2vh; left: 0; right: 0; text-align: center; font-size: 2.3vmin; opacity: .55; }
+  @keyframes blink { 50% { opacity: .35; } }
+  @keyframes pop { from { transform: scale(.2) rotate(-20deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<script>var clickTag = "#";</script>
+<canvas id="c"></canvas>
+<div class="ui">
+  <div class="hud"><span id="lives">💜💜💜</span><div class="bar"><i id="prog"></i></div><span id="cookies">🍪 0</span></div>
+  <div class="center intro" id="intro">
+    <div class="logo">COMETA<span>COOKIES</span></div>
+    <h1>¡Corré por la galaxia<br>y <em>juntá galletitas!</em></h1>
+    <p class="hint">👆 Tocá para saltar · doble toque, doble salto</p>
+  </div>
+  <div class="center end hidden" id="end">
+    <div class="cookie"><i style="left:22%;top:30%"></i><i style="left:58%;top:22%"></i><i style="left:40%;top:56%"></i><i style="left:66%;top:60%"></i></div>
+    <h2 id="endTitle">¡Llegaste!<br><span id="n">0</span> galletitas</h2>
+    <p>Nuevas Cometa con chips de chocolate. De otro planeta.</p>
+    <button class="cta" id="exit" type="button">VER PROMO</button>
+  </div>
+  <p class="legal">Demo con marca ficticia · Lanzate Ads</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var cv = document.getElementById("c"), ctx = cv.getContext("2d");
+  var VW = 360, VH = 640, scale = 1, ox = 0, oy = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+  function resize() { var w = innerWidth, h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; scale = Math.min(w / VW, h / VH); ox = (w - VW * scale) / 2; oy = (h - VH * scale) / 2; }
+  addEventListener("resize", resize); resize();
+
+  var GROUND = 470, LEN = 2600, SPEED = 170;
+  var P = { x: 80, y: GROUND, vy: 0, jumps: 0, hurt: 0, t: 0 };
+  var dist = 0, lives = 3, got = 0, playing = false, ended = false, last = 0, stars = [];
+  for (var i = 0; i < 60; i++) stars.push({ x: Math.random() * VW, y: Math.random() * 400, s: Math.random() * 2 + .5 });
+  // recorrido fijo: obstáculos (rocas) y galletitas
+  var obs = [], cookies = [];
+  for (var x = 420; x < LEN - 150; x += 230 + (x * 7 % 120)) {
+    obs.push({ x: x, w: 26 + (x % 3) * 8, h: 24 + (x % 2) * 14 });
+    cookies.push({ x: x + 4, y: GROUND - 110, got: false });
+    cookies.push({ x: x + 110, y: GROUND - 30, got: false });
+  }
+  var TOTAL = cookies.length;
+
+  function tap(e) {
+    if (ended || (e && e.target.id === "exit")) return;
+    if (!playing) { playing = true; document.getElementById("intro").classList.add("hidden"); }
+    if (P.jumps < 2) { P.vy = P.jumps ? -470 : -560; P.jumps++; }
+  }
+  document.addEventListener("pointerdown", tap);
+  document.getElementById("exit").addEventListener("click", function () { window.open(window.clickTag, "_blank"); });
+
+  function finish(won) {
+    ended = true;
+    document.getElementById("n").textContent = got;
+    if (!won) document.getElementById("endTitle").innerHTML = "¡Casi!<br>" + got + " galletitas";
+    setTimeout(function () { document.getElementById("end").classList.remove("hidden"); }, 500);
+  }
+  function update(dt) {
+    P.t += dt;
+    if (!playing || ended) return;
+    dist += SPEED * dt;
+    P.vy += 1500 * dt; P.y += P.vy * dt;
+    if (P.y >= GROUND) { P.y = GROUND; P.vy = 0; P.jumps = 0; }
+    if (P.hurt > 0) P.hurt -= dt;
+    var px = dist + P.x;
+    obs.forEach(function (o) {
+      if (o.hit) return;
+      if (px + 10 > o.x && px - 10 < o.x + o.w && P.y > GROUND - o.h + 4 && P.hurt <= 0) {
+        o.hit = true; lives--; P.hurt = 1;
+        document.getElementById("lives").textContent = "💜".repeat(Math.max(0, lives)) + "🤍".repeat(3 - Math.max(0, lives));
+        if (lives <= 0) finish(false);
+      }
+    });
+    cookies.forEach(function (c) {
+      if (!c.got && Math.abs(px - c.x) < 22 && Math.abs((P.y - 24) - c.y) < 30) { c.got = true; got++; document.getElementById("cookies").textContent = "🍪 " + got; }
+    });
+    document.getElementById("prog").style.width = Math.min(100, dist / LEN * 100) + "%";
+    if (dist >= LEN) finish(true);
+  }
+  function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  function draw() {
+    var g = ctx.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, "#10002b"); g.addColorStop(.7, "#5a189a"); g.addColorStop(1, "#ff8fab");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    stars.forEach(function (s) { var x = ((s.x - dist * s.s * .05) % VW + VW) % VW; rect(x, s.y, s.s, s.s, "rgba(255,255,255,.8)"); });
+    // planeta
+    ctx.fillStyle = "#ffd166"; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(270 - (dist * .02) % 40, 170, 46, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ff8fab"; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(270 - (dist * .02) % 40, 170, 74, 16, -.3, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    // suelo lunar
+    rect(0, GROUND, VW, VH - GROUND, "#3c096c"); rect(0, GROUND, VW, 6, "#c77dff");
+    for (var k = 0; k < 8; k++) { var cx = ((k * 70 - dist) % 560 + 560) % 560 - 40; ctx.fillStyle = "#2b0751"; ctx.beginPath(); ctx.ellipse(cx, GROUND + 40 + (k % 3) * 30, 22, 7, 0, 0, Math.PI * 2); ctx.fill(); }
+    // meta
+    var gx = LEN - dist + P.x + 40;
+    if (gx < VW + 40) { rect(gx, GROUND - 120, 6, 120, "#fff"); for (var r = 0; r < 4; r++) for (var c2 = 0; c2 < 4; c2++) rect(gx + 6 + c2 * 10, GROUND - 120 + r * 10, 10, 10, (r + c2) % 2 ? "#fff" : "#10002b"); }
+    obs.forEach(function (o) {
+      var x = o.x - dist; if (x < -60 || x > VW + 20) return;
+      ctx.fillStyle = o.hit ? "#5a189a" : "#7b2cbf"; ctx.beginPath(); ctx.moveTo(x, GROUND); ctx.lineTo(x + o.w * .2, GROUND - o.h); ctx.lineTo(x + o.w * .8, GROUND - o.h + 6); ctx.lineTo(x + o.w, GROUND); ctx.fill();
+      rect(x + o.w * .3, GROUND - o.h + 8, 5, 5, "#c77dff");
+    });
+    cookies.forEach(function (c) {
+      if (c.got) return; var x = c.x - dist; if (x < -20 || x > VW + 20) return;
+      var y = c.y + Math.sin(performance.now() / 250 + c.x) * 3;
+      ctx.fillStyle = "#e0a458"; ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+      rect(x - 4, y - 4, 3, 3, "#4a2511"); rect(x + 2, y - 1, 3, 3, "#4a2511"); rect(x - 2, y + 3, 3, 3, "#4a2511");
+    });
+    // astronauta
+    var x = P.x, y = P.y, run = playing && P.y >= GROUND ? Math.floor(P.t * 12) % 2 : 0;
+    if (!(P.hurt > 0 && Math.floor(P.hurt * 20) % 2)) {
+      ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(x - 10, GROUND - 2, 20, 3);
+      rect(x - 8, y - 14, 6, 14 - run * 3, "#e9ecef"); rect(x + 2, y - 14, 6, 14 - (1 - run) * 3, "#e9ecef");
+      rect(x - 11, y - 38, 22, 25, "#f8f9fa"); rect(x - 15, y - 34, 6, 16, "#adb5bd");
+      rect(x - 4, y - 30, 8, 6, "#ff8fab");
+      ctx.fillStyle = "#f8f9fa"; ctx.beginPath(); ctx.arc(x, y - 48, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#4cc9f0"; ctx.beginPath(); ctx.ellipse(x + 4, y - 48, 8, 6, 0, 0, Math.PI * 2); ctx.fill();
+      rect(x + 5, y - 51, 3, 2, "rgba(255,255,255,.8)");
+      if (P.y < GROUND) { ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.moveTo(x - 15, y - 18); ctx.lineTo(x - 11, y - 4); ctx.lineTo(x - 19, y - 4); ctx.fill(); }
+    }
+  }
+  function frame(t) {
+    var dt = Math.min(.033, (t - (last || t)) / 1000); last = t;
+    update(dt);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#2b1055"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

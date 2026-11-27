@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pingüi Helados · Banner (demo)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { --bg: #bff3e6; --ink: #2b1b3d; --ac: #ff4f8b; --s1: #ff8fb8; --s2: #fff4e8; --s3: #3ddbb5; font-family: "Trebuchet MS", "Avenir Next", system-ui, sans-serif; background: var(--bg); color: var(--ink); cursor: pointer; }
+  body.v2 { --bg: #ffd9e6; --ac: #2b9f86; --s1: #ff4f8b; --s2: #fff4e8; --s3: #ffb3c9; }
+  .ad { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,.7) 2px, transparent 3px); background-size: 22px 22px; animation: drift 6s linear infinite; }
+  @keyframes drift { to { background-position: 22px 22px; } }
+  .cone { position: absolute; z-index: 1; left: 50%; bottom: 0; width: 34%; aspect-ratio: .55; translate: -50% 0; }
+  .wafer { position: absolute; left: 14%; right: 14%; bottom: 0; height: 52%; background: repeating-linear-gradient(45deg, #d99a4e 0 6px, #c58238 6px 12px); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .scoop { position: absolute; left: 6%; right: 6%; aspect-ratio: 1.1; border-radius: 50% 50% 44% 44%; box-shadow: inset 0 -6px 0 rgba(0,0,0,.08); opacity: 0; }
+  .scoop::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6%; height: 22%; background: inherit; border-radius: 0 0 40% 40%; clip-path: polygon(0 0,100% 0,100% 40%,85% 100%,70% 40%,55% 90%,40% 40%,25% 100%,10% 40%,0 70%); }
+  .s1 { bottom: 44%; background: var(--s1); animation: drop1 8s cubic-bezier(.3,1.5,.5,1) infinite; }
+  .s2 { bottom: 64%; background: var(--s2); animation: drop2 8s cubic-bezier(.3,1.5,.5,1) infinite; }
+  .s3 { bottom: 84%; background: var(--s3); animation: drop3 8s cubic-bezier(.3,1.5,.5,1) infinite; }
+  .cherry { position: absolute; left: 44%; bottom: 102%; width: 14%; aspect-ratio: 1; border-radius: 50%; background: #e63946; opacity: 0; animation: drop4 8s cubic-bezier(.3,1.5,.5,1) infinite; }
+  @keyframes drop1 { 0%, 8% { opacity: 0; transform: translateY(-300%); } 14%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes drop2 { 0%, 18% { opacity: 0; transform: translateY(-300%); } 24%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes drop3 { 0%, 28% { opacity: 0; transform: translateY(-300%); } 34%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes drop4 { 0%, 38% { opacity: 0; transform: translateY(-400%); } 43%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .copy { position: absolute; z-index: 2; left: 7%; right: 7%; top: 6%; display: flex; flex-direction: column; align-items: center; gap: .25em; text-align: center; font-size: 11vw; font-weight: 900; line-height: .95; letter-spacing: -.02em; }
+  .logo { display: inline-block; padding: .12em .4em; border-radius: 99px; background: var(--ink); color: #fff; font-size: .42em; letter-spacing: .02em; white-space: nowrap; }
+  .logo span { color: var(--s1); }
+  .frames { display: grid; width: 100%; }
+  .f { grid-area: 1 / 1; opacity: 0; }
+  .f em { font-style: normal; color: var(--ac); }
+  .f1 { animation: f1 8s infinite; } .f2 { animation: f2 8s infinite; } .f3 { animation: f3 8s infinite; }
+  @keyframes f1 { 0%, 4% { opacity: 0; transform: scale(.7) rotate(-4deg); } 9%, 44% { opacity: 1; transform: rotate(-3deg); } 48%, 100% { opacity: 0; } }
+  @keyframes f2 { 0%, 48% { opacity: 0; transform: scale(.7); } 53%, 72% { opacity: 1; transform: rotate(2deg); } 76%, 100% { opacity: 0; } }
+  @keyframes f3 { 0%, 76% { opacity: 0; transform: translateY(15%); } 81%, 97% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .badge { display: inline-grid; place-items: center; width: 2.1em; aspect-ratio: 1; border-radius: 50%; background: var(--ac); color: #fff; font-size: .9em; transform: rotate(-10deg); }
+  .cta { display: inline-block; margin-top: .35em; padding: .45em .9em; border-radius: 99px; background: var(--ink); color: #fff; font-size: .36em; letter-spacing: .04em; box-shadow: 0 .16em 0 var(--ac); }
+  .tag { position: absolute; z-index: 3; left: 3%; bottom: 2%; font: 9px system-ui, sans-serif; opacity: .55; }
+  @media (max-aspect-ratio: 3/4) { .copy { font-size: 14vw; } .cone { width: 46%; } }
+  @media (max-aspect-ratio: 1/3) { .copy { font-size: 14.5vw; } .cone { width: 66%; } }
+  @media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 2/1) { .copy { font-size: 9.4vw; right: 38%; top: 8%; align-items: flex-start; text-align: left; } .cone { left: 77%; width: 22%; } }
+  @media (min-aspect-ratio: 2/1) {
+    .copy { font-size: 18vh; left: 4%; right: 24%; top: 50%; translate: 0 -50%; flex-direction: row; align-items: center; gap: .6em; text-align: left; }
+    .frames { flex: 1; }
+    .cone { left: 86%; width: auto; height: 70%; bottom: 4%; }
+  }
+  @media (min-aspect-ratio: 6/1) { .copy { font-size: 34vh; right: 16%; } .f br { display: none; } .cta { margin: 0 0 0 .5em; font-size: .5em; } .badge { width: 1.5em; font-size: .7em; } .cone { left: 91%; height: 66%; bottom: 6%; } }
+  /* ---- Movimiento fluido: curvas suaves, entradas y salidas con desplazamiento, loops sin saltos ---- */
+  .f, .scoop, .cherry { will-change: transform, opacity; }
+  .scoop, .cherry { transform-origin: 50% 100%; animation-timing-function: cubic-bezier(.55,0,.9,.5); }
+  .f1, .f2 { animation-timing-function: cubic-bezier(.34,1.56,.64,1); }
+  .f3 { animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  @keyframes drop1 { 0%, 6% { opacity: 0; transform: translateY(-260%); } 11% { opacity: 1; transform: scale(1.1, .84); animation-timing-function: ease-out; } 14% { transform: scale(.96, 1.05); animation-timing-function: ease-in-out; } 16% { transform: none; } 93% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.55,0,.75,.2); } 100% { opacity: 0; transform: translateY(8%) scale(.95); } }
+  @keyframes drop2 { 0%, 15% { opacity: 0; transform: translateY(-260%); } 20% { opacity: 1; transform: scale(1.1, .84); animation-timing-function: ease-out; } 23% { transform: scale(.96, 1.05); animation-timing-function: ease-in-out; } 25% { transform: none; } 93% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.55,0,.75,.2); } 100% { opacity: 0; transform: translateY(8%) scale(.95); } }
+  @keyframes drop3 { 0%, 24% { opacity: 0; transform: translateY(-260%); } 29% { opacity: 1; transform: scale(1.1, .84); animation-timing-function: ease-out; } 32% { transform: scale(.96, 1.05); animation-timing-function: ease-in-out; } 34% { transform: none; } 93% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.55,0,.75,.2); } 100% { opacity: 0; transform: translateY(8%) scale(.95); } }
+  @keyframes drop4 { 0%, 34% { opacity: 0; transform: translateY(-400%); } 39% { opacity: 1; transform: scale(1.2, .8); animation-timing-function: ease-out; } 42% { transform: scale(.9, 1.1); animation-timing-function: ease-in-out; } 44% { transform: none; } 93% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.55,0,.75,.2); } 100% { opacity: 0; transform: translateY(8%) scale(.95); } }
+  @keyframes f1 { 0%, 3% { opacity: 0; transform: scale(.6) rotate(-8deg); } 11% { opacity: 1; transform: rotate(-3deg); } 43% { opacity: 1; transform: rotate(-3deg); animation-timing-function: cubic-bezier(.55,0,.75,.2); } 47%, 100% { opacity: 0; transform: translateY(-15%) rotate(-3deg) scale(.94); } }
+  @keyframes f2 { 0%, 49% { opacity: 0; transform: scale(.6); } 56% { opacity: 1; transform: rotate(2deg); } 71% { opacity: 1; transform: rotate(2deg); animation-timing-function: cubic-bezier(.55,0,.75,.2); } 75%, 100% { opacity: 0; transform: translateY(-15%) rotate(2deg) scale(.94); } }
+  @keyframes f3 { 0%, 77% { opacity: 0; transform: translateY(25%); } 84% { opacity: 1; transform: none; } 95% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.55,0,.75,.2); } 100% { opacity: 0; transform: translateY(-10%); } }
+  .dots { inset: -22px; animation: drift 3s linear infinite; will-change: transform; }
+  @keyframes drift { from { transform: none; } to { transform: translate(22px, 22px); } }
+
+  /* ==== Rediseño pastel: más contraste, tipografía grande, sticker y formas ==== */
+  body { --bg: #c8f5e6; --ink: #2b1b3d; --ac: #ff5d8f; --s1: #ffb3cc; --s2: #fff6e0; --s3: #b9a8ff; --blob: #fff0a6; --blob2: #ffd1e0; }
+  body.v2 { --bg: #ffd6e4; --ink: #2b1b3d; --ac: #6b5cff; --s1: #ff8fb8; --s2: #fff6e0; --s3: #9fe6cf; --blob: #d9d2ff; --blob2: #fff0b0; }
+
+  .blob { position: absolute; z-index: 0; border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; animation: morph 9s ease-in-out infinite alternate; will-change: transform, border-radius; }
+  @keyframes morph { 0% { transform: rotate(0) scale(1); border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; } 100% { transform: rotate(25deg) scale(1.08); border-radius: 60% 40% 38% 62% / 55% 62% 38% 45%; } }
+  .sticker { position: absolute; z-index: 4; display: grid; place-content: center; text-align: center; width: 30vmin; aspect-ratio: 1; border-radius: 50%; background: var(--ac); color: #fff; font: 900 1em/.85 "Avenir Next", "Arial Black", system-ui, sans-serif; box-shadow: .5vmin .5vmin 0 var(--ink); animation: stick 8s cubic-bezier(.34,1.56,.64,1) infinite; will-change: transform, opacity; }
+  .sticker::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: .5vmin dashed rgba(255,255,255,.7); animation: spin 12s linear infinite; }
+  .sticker b { font-size: 11vmin; letter-spacing: -.05em; }
+  .sticker span { font-size: 4vmin; letter-spacing: .08em; text-transform: uppercase; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spark { position: absolute; z-index: 1; color: #fff; font-style: normal; font-size: 6vmin; animation: twinkle 2.4s ease-in-out infinite; }
+  .spark.k2 { color: var(--ac); animation-delay: -.8s; font-size: 4.4vmin; }
+  .spark.k3 { animation-delay: -1.6s; font-size: 5vmin; }
+  @keyframes twinkle { 0%, 100% { transform: scale(.6) rotate(0); opacity: .4; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
+  @media (min-aspect-ratio: 6/1) { .sticker { display: none; } }
+
+  .dots { background-image: radial-gradient(circle, rgba(255,255,255,.85) 2.5px, transparent 3.5px); }
+  .copy { font-family: "Avenir Next", "Arial Black", system-ui, sans-serif; letter-spacing: -.04em; }
+  .f { text-shadow: .05em .05em 0 #fff; }
+  .f em { color: var(--ac); text-shadow: .05em .05em 0 var(--ink); }
+  .logo { box-shadow: .1em .1em 0 var(--ac); letter-spacing: 0; }
+  .badge { background: var(--ac); text-shadow: none; box-shadow: .08em .08em 0 var(--ink); }
+  .cta { box-shadow: .12em .12em 0 var(--ac); text-shadow: none; letter-spacing: 0; }
+  .scoop { box-shadow: inset 0 -6px 0 rgba(0,0,0,.06), .6vmin .6vmin 0 var(--ink); }
+  .wafer { filter: drop-shadow(.6vmin .6vmin 0 var(--ink)); }
+  .cherry { background: var(--ac); }
+  .b1 { width: 80%; aspect-ratio: 1; left: 10%; bottom: -16%; background: var(--blob); }
+  .b2 { width: 40%; aspect-ratio: 1; left: -14%; top: 34%; background: var(--blob2); animation-duration: 7s; animation-delay: -3s; }
+  .p1 { left: 8%; top: 52%; } .p2 { right: 8%; top: 36%; } .p3 { right: 18%; bottom: 14%; }
+  .sticker { right: 4%; top: 44%; }
+  @keyframes stick { 0%, 46% { opacity: 0; transform: scale(.2) rotate(-40deg); } 52%, 93% { opacity: 1; transform: rotate(10deg); } 100% { opacity: 0; transform: scale(.6) rotate(10deg); } }
+  @media (max-aspect-ratio: 3/4) { .copy { font-size: 15vw; } .sticker { width: 34vmin; } .sticker b { font-size: 12vmin; } .sticker span { font-size: 4.4vmin; } }
+  @media (max-aspect-ratio: 1/3) { .copy { font-size: 16vw; } .sticker { width: 46vmin; right: 2%; top: 46%; } .sticker b { font-size: 16vmin; } .sticker span { font-size: 5.8vmin; } }
+  @media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 2/1) { .copy { font-size: 10vw; } .sticker { width: 26vmin; right: auto; left: 54%; top: 6%; } .b1 { width: 50%; left: auto; right: -10%; bottom: -16%; } .b2 { width: 30%; left: -10%; top: auto; bottom: -12%; } .p1 { left: 52%; top: 62%; } }
+  @media (min-aspect-ratio: 2/1) { .sticker { width: 46vh; right: 25%; top: 8%; } .sticker b { font-size: 18vh; } .sticker span { font-size: 7vh; } .b1 { width: 22%; left: auto; right: -4%; bottom: -46%; } .b2 { width: 12%; left: auto; right: 26%; top: auto; bottom: -28%; } .p1 { left: auto; right: 30%; top: 14%; } .p2 { right: 2%; top: 8%; } .p3 { right: 36%; bottom: 12%; } .spark { font-size: 12vh; } }
+  @media (min-aspect-ratio: 6/1) { .spark { font-size: 20vh; } }
+  /* sin sombra en textos: mejor lectura */
+  .f, .f em, .f * { text-shadow: none !important; }
+</style>
+</head>
+<body>
+<script>var clickTag = "#"; if (/[?&]v=2/.test(location.search)) document.body.classList.add("v2");</script>
+<div class="ad" onclick="window.open(window.clickTag,'_blank')">
+  <div class="dots"></div>
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <i class="spark p1">✦</i><i class="spark k2 p2">✦</i><i class="spark k3 p3">✦</i>
+  <div class="cone"><div class="wafer"></div><div class="scoop s1"></div><div class="scoop s2"></div><div class="scoop s3"></div><div class="cherry"></div></div>
+  <div class="copy">
+    <span class="logo">Pingüi <span>Helados</span></span>
+    <div class="frames">
+    <p class="f f1">¡Armalo<br> <em>a tu gusto!</em></p>
+    <p class="f f2"><span class="badge">2x1</span><br> en cucuruchos</p>
+    <div class="f f3">Solo este finde<br> <span class="cta">BUSCÁ TU LOCAL →</span></div>
+    </div>
+  </div>
+  <div class="sticker"><b>24</b><span>sabores</span></div>
+  <span class="tag">Demo · marca ficticia</span>
+</div>
+</body>
+</html>

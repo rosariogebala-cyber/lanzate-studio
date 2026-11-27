@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Café Tranvía · Banner (demo)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { --bg: #f3e6d3; --ink: #3b2418; --ac: #c8553d; --cup: #fff; font-family: Georgia, "Times New Roman", serif; background: var(--bg); color: var(--ink); cursor: pointer; }
+  body.v2 { --bg: #1d1a2f; --ink: #f3e6d3; --ac: #f2a541; --cup: #f3e6d3; }
+  .ad { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  /* rayas de toldo */
+  .awning { position: absolute; left: 0; right: 0; top: 0; height: 7%; min-height: 8px; background: repeating-linear-gradient(90deg, var(--ac) 0 20px, transparent 20px 40px); opacity: .9; }
+  .awning::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: radial-gradient(circle at 10px 0, var(--ac) 6px, transparent 7px) 0 0/20px 6px repeat-x; }
+  .stage { position: absolute; z-index: 1; left: 50%; bottom: 12%; width: 46%; aspect-ratio: 1; translate: -50% 0; }
+  .cup { position: absolute; left: 10%; right: 22%; bottom: 0; height: 62%; background: var(--cup); border-radius: 6% 6% 40% 40% / 6% 6% 55% 55%; box-shadow: inset 0 -10px 0 rgba(0,0,0,.06); animation: cup 7s ease-in-out infinite; }
+  .cup::before { content: ""; position: absolute; right: -24%; top: 18%; width: 32%; height: 42%; border: .9vmin solid var(--cup); border-left: 0; border-radius: 0 50% 50% 0; }
+  .cup::after { content: ""; position: absolute; left: 6%; right: 6%; top: 4%; height: 14%; border-radius: 50%; background: #6b3a24; }
+  .cup b { position: absolute; left: 0; right: 0; top: 42%; text-align: center; font-style: italic; font-size: 2.2vmax; color: var(--ac); }
+  .plate { position: absolute; left: 0; right: 10%; bottom: -6%; height: 12%; border-radius: 50%; background: var(--cup); opacity: .85; }
+  .steam { position: absolute; bottom: 64%; width: 8%; height: 32%; border-radius: 50%; border-left: .7vmin solid var(--ink); opacity: 0; animation: steam 2.4s ease-in-out infinite; }
+  .steam:nth-child(1) { left: 26%; } .steam:nth-child(2) { left: 40%; animation-delay: .8s; } .steam:nth-child(3) { left: 54%; animation-delay: 1.6s; }
+  @keyframes steam { 0% { opacity: 0; transform: translateY(20%) scaleY(.6); } 40% { opacity: .45; } 100% { opacity: 0; transform: translateY(-40%) scaleY(1.1) skewX(-12deg); } }
+  @keyframes cup { 0%, 4% { transform: translateY(120%); } 14%, 100% { transform: none; } }
+  .copy { position: absolute; z-index: 2; left: 7%; right: 7%; top: 11%; display: flex; flex-direction: column; align-items: center; gap: .35em; text-align: center; }
+  .brand { font-size: .62em; font-weight: 700; letter-spacing: .01em; line-height: 1; white-space: nowrap; }
+  .brand small { display: block; margin-top: .3em; font: 700 .4em/1.2 system-ui, sans-serif; letter-spacing: .3em; color: var(--ac); text-transform: uppercase; }
+  .frames { display: grid; width: 100%; }
+  .f { grid-area: 1 / 1; opacity: 0; font-size: .78em; line-height: 1.05; }
+  .f em { color: var(--ac); }
+  .f1 { animation: f1 7s infinite; } .f2 { animation: f2 7s infinite; } .f3 { animation: f3 7s infinite; }
+  @keyframes f1 { 0%, 10% { opacity: 0; transform: translateY(10px); } 16%, 40% { opacity: 1; transform: none; } 45%, 100% { opacity: 0; } }
+  @keyframes f2 { 0%, 45% { opacity: 0; transform: translateY(10px); } 51%, 70% { opacity: 1; transform: none; } 75%, 100% { opacity: 0; } }
+  @keyframes f3 { 0%, 75% { opacity: 0; transform: scale(.9); } 81%, 97% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .price { display: inline-block; margin-top: .2em; padding: .15em .5em; border-radius: 99px; background: var(--ac); color: var(--bg); font: 800 .8em/1.2 system-ui, sans-serif; }
+  .cta { display: inline-block; margin-top: .4em; padding: .45em .9em; border-radius: 99px; border: 2px solid var(--ink); font: 800 .42em/1 system-ui, sans-serif; letter-spacing: .06em; }
+  .tag { position: absolute; z-index: 3; right: 3%; bottom: 2%; font: 9px system-ui, sans-serif; opacity: .5; }
+  .copy { font-size: 10vw; }
+  @media (max-aspect-ratio: 3/4) { .copy { font-size: 15vw; top: 9%; } .stage { width: 84%; bottom: 8%; } }
+  @media (max-aspect-ratio: 1/3) { .copy { font-size: 20vw; } .brand { white-space: normal; } }
+  @media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 2/1) { .copy { font-size: 9vw; left: 6%; right: 42%; top: 15%; align-items: flex-start; text-align: left; } .stage { width: 40%; left: auto; right: 4%; translate: 0 0; bottom: 14%; } }
+  @media (min-aspect-ratio: 2/1) {
+    .awning { width: 6%; height: 100%; right: auto; background: repeating-linear-gradient(180deg, var(--ac) 0 16px, transparent 16px 32px); }
+    .awning::after { display: none; }
+    .copy { font-size: 18vh; left: 10%; right: 30%; top: 50%; translate: 0 -50%; flex-direction: row; align-items: center; gap: .9em; text-align: left; }
+    .frames { flex: 1; }
+    .stage { height: 82%; width: auto; left: auto; right: 6%; translate: 0 0; bottom: 4%; }
+  }
+  @media (min-aspect-ratio: 6/1) { .copy { font-size: 30vh; right: 18%; } .brand small { display: none; } .f br { display: none; } .f { font-size: .62em; } .cta { margin: 0 0 0 .5em; } .stage { right: 3%; } }
+  /* ---- Movimiento fluido: curvas suaves, entradas y salidas con desplazamiento, loops sin saltos ---- */
+  .f, .cup { will-change: transform, opacity; }
+  .f1, .f2, .f3 { animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  @keyframes f1 { 0%, 8% { opacity: 0; transform: translateY(30%); } 16% { opacity: 1; transform: none; } 39% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.55,0,.75,.2); } 44%, 100% { opacity: 0; transform: translateY(-25%); } }
+  @keyframes f2 { 0%, 46% { opacity: 0; transform: translateY(30%); } 53% { opacity: 1; transform: none; } 69% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.55,0,.75,.2); } 74%, 100% { opacity: 0; transform: translateY(-25%); } }
+  @keyframes f3 { 0%, 76% { opacity: 0; transform: scale(.88); } 83% { opacity: 1; transform: none; } 95% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.55,0,.75,.2); } 100% { opacity: 0; transform: translateY(-10%); } }
+  @keyframes cup { 0%, 3% { transform: translateY(115%); animation-timing-function: cubic-bezier(.34,1.56,.64,1); } 16% { transform: none; animation-timing-function: ease-in-out; } 40% { transform: translateY(-2.5%); animation-timing-function: ease-in-out; } 65% { transform: none; animation-timing-function: ease-in-out; } 92% { transform: translateY(-2%); animation-timing-function: cubic-bezier(.55,0,.75,.2); } 100% { transform: translateY(115%); } }
+  .awning::after { animation: sway 4s ease-in-out infinite; transform-origin: top; }
+  @keyframes sway { 50% { transform: scaleY(1.25); } }
+
+  /* ==== Rediseño pastel: más contraste, tipografía grande, sticker y formas ==== */
+  body { --bg: #fff1cf; --ink: #3b2418; --ac: #ff7a6b; --cup: #fff; --awn: #ffb3a7; --blob: #ffd6e0; --blob2: #c9ecd9; }
+  body.v2 { --bg: #e4ddff; --ink: #2a2350; --ac: #ff8a5c; --cup: #fff; --awn: #b9a8ff; --blob: #ffe3b8; --blob2: #ffcfe0; }
+
+  .blob { position: absolute; z-index: 0; border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; animation: morph 9s ease-in-out infinite alternate; will-change: transform, border-radius; }
+  @keyframes morph { 0% { transform: rotate(0) scale(1); border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; } 100% { transform: rotate(25deg) scale(1.08); border-radius: 60% 40% 38% 62% / 55% 62% 38% 45%; } }
+  .sticker { position: absolute; z-index: 4; display: grid; place-content: center; text-align: center; width: 30vmin; aspect-ratio: 1; border-radius: 50%; background: var(--ac); color: #fff; font: 900 1em/.85 "Avenir Next", "Arial Black", system-ui, sans-serif; box-shadow: .5vmin .5vmin 0 var(--ink); animation: stick 8s cubic-bezier(.34,1.56,.64,1) infinite; will-change: transform, opacity; }
+  .sticker::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: .5vmin dashed rgba(255,255,255,.7); animation: spin 12s linear infinite; }
+  .sticker b { font-size: 11vmin; letter-spacing: -.05em; }
+  .sticker span { font-size: 4vmin; letter-spacing: .08em; text-transform: uppercase; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spark { position: absolute; z-index: 1; color: #fff; font-style: normal; font-size: 6vmin; animation: twinkle 2.4s ease-in-out infinite; }
+  .spark.k2 { color: var(--ac); animation-delay: -.8s; font-size: 4.4vmin; }
+  .spark.k3 { animation-delay: -1.6s; font-size: 5vmin; }
+  @keyframes twinkle { 0%, 100% { transform: scale(.6) rotate(0); opacity: .4; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
+  @media (min-aspect-ratio: 6/1) { .sticker { display: none; } }
+
+  .awning { background: repeating-linear-gradient(90deg, var(--awn) 0 20px, #fff 20px 40px); opacity: 1; }
+  .awning::after { background: radial-gradient(circle at 10px 0, var(--awn) 6px, transparent 7px) 0 0/20px 6px repeat-x; }
+  .cup { box-shadow: inset 0 -10px 0 rgba(0,0,0,.05), .8vmin .8vmin 0 var(--ink); }
+  .cup b { font-weight: 900; }
+  .plate { box-shadow: .6vmin .6vmin 0 var(--ink); }
+  .steam { border-left-color: var(--ac); }
+  .brand { font-size: .56em; font-weight: 900; }
+  .f { font-weight: 900; letter-spacing: -.02em; text-shadow: .05em .05em 0 #fff; }
+  .f em { color: var(--ac); text-shadow: .05em .05em 0 var(--ink); }
+  .price { background: var(--ink); color: #fff; text-shadow: none; box-shadow: .1em .1em 0 var(--ac); }
+  .cta { background: var(--ink); color: #fff; border: 0; text-shadow: none; box-shadow: .12em .12em 0 var(--ac); }
+  .b1 { width: 70%; aspect-ratio: 1; left: -22%; bottom: -12%; background: var(--blob); }
+  .b2 { width: 44%; aspect-ratio: 1; right: -14%; top: 30%; background: var(--blob2); animation-duration: 7s; animation-delay: -3s; }
+  .p1 { left: 8%; top: 48%; } .p2 { right: 10%; top: 30%; } .p3 { left: 18%; bottom: 10%; }
+  .sticker { right: 5%; top: 40%; }
+  @keyframes stick { 0%, 20% { opacity: 0; transform: scale(.2) rotate(-40deg); } 26%, 92% { opacity: 1; transform: rotate(-12deg); } 100% { opacity: 0; transform: scale(.6) rotate(-12deg); } }
+  @media (max-aspect-ratio: 3/4) { .copy { font-size: 16vw; } .sticker { width: 36vmin; top: 44%; } .sticker b { font-size: 13vmin; } .sticker span { font-size: 4.6vmin; } }
+  @media (max-aspect-ratio: 1/3) { .copy { font-size: 21vw; } .sticker { width: 48vmin; right: 3%; top: 46%; } .sticker b { font-size: 17vmin; } .sticker span { font-size: 6vmin; } }
+  @media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 2/1) { .copy { font-size: 10vw; } .sticker { width: 28vmin; right: 4%; top: 10%; } .b1 { width: 46%; left: auto; right: -10%; bottom: -14%; } .b2 { width: 30%; left: -10%; right: auto; top: auto; bottom: -10%; } .p2 { right: 40%; top: 12%; } }
+  @media (min-aspect-ratio: 2/1) { .sticker { width: 44vh; right: 27%; top: 6%; } .sticker b { font-size: 19vh; } .sticker span { font-size: 7vh; } .b1 { width: 26%; left: auto; right: -2%; bottom: -50%; } .b2 { width: 14%; right: 30%; top: auto; bottom: -30%; } .p1 { left: auto; right: 34%; top: 14%; } .p2 { right: 3%; top: 8%; } .p3 { left: auto; right: 40%; bottom: 14%; } .spark { font-size: 12vh; } }
+  @media (min-aspect-ratio: 6/1) { .spark { font-size: 20vh; } }
+  /* sin sombra en textos: mejor lectura */
+  .f, .f em, .f * { text-shadow: none !important; }
+
+  /* ==== Jarra que vierte + explosión ==== */
+  .stage { overflow: visible; }
+  .pour { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pour * { transform-box: fill-box; }
+  .cupbody { fill: var(--cup); stroke: var(--ink); }
+  .handle, .lip { stroke: var(--ink); }
+  .saucer { fill: var(--cup); stroke: var(--ink); stroke-width: 5; }
+  .glass { fill: #fff; stroke: var(--ink); }
+  .water { fill: #6b3a24; }
+  .stream { fill: #8a5236; }
+  .coffee { fill: #6b3a24; }
+  .wave { fill: #a56a42; }
+  .ring { stroke: var(--ac); transform-origin: center; }
+  .flash { fill: var(--awn); transform-origin: center; }
+  .cf1 { fill: var(--ac); } .cf2 { fill: var(--ink); } .cf3 { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+  .jar { transform-origin: 0% 15%; animation: jar 7s cubic-bezier(.45,0,.2,1) infinite; }
+  @keyframes jar { 0% { transform: translate(60%, -80%) rotate(0); opacity: 0; } 8% { opacity: 1; } 14% { transform: none; opacity: 1; } 20%, 36% { transform: rotate(-40deg); opacity: 1; } 42% { transform: none; opacity: 1; } 50%, 100% { transform: translate(60%, -80%); opacity: 0; } }
+  .stream { transform-origin: top; animation: stream 7s linear infinite; }
+  @keyframes stream { 0%, 19% { transform: scaleY(0); opacity: 1; } 23% { transform: scaleY(1); } 35% { transform: scaleY(1); opacity: 1; } 38% { transform: translateY(60%) scaleY(.2); opacity: 0; } 100% { opacity: 0; } }
+  .water { transform-origin: bottom; animation: drain 7s ease-in-out infinite; }
+  @keyframes drain { 0%, 20% { transform: none; } 37%, 100% { transform: scaleY(.15); } }
+  .coffee, .wave { animation: fill 7s cubic-bezier(.45,0,.3,1) infinite; }
+  @keyframes fill { 0%, 21% { transform: translateY(70px); } 38% { transform: translateY(6px); } 92% { transform: translateY(6px); } 100% { transform: translateY(70px); } }
+  .wave { animation-name: fillw; }
+  @keyframes fillw { 0%, 21% { transform: translate(0, 70px); } 30% { transform: translate(-10px, 34px); } 38%, 92% { transform: translate(-20px, 4px); } 100% { transform: translate(0, 70px); } }
+  .flash { animation: flash 7s cubic-bezier(.2,1.4,.4,1) infinite; }
+  @keyframes flash { 0%, 40% { transform: scale(0) rotate(0); opacity: 0; } 44% { transform: scale(1.15) rotate(10deg); opacity: 1; } 52% { transform: scale(1) rotate(16deg); opacity: 1; } 62%, 100% { transform: scale(.9) rotate(20deg); opacity: 0; } }
+  .ring { animation: ring 7s ease-out infinite; }
+  @keyframes ring { 0%, 40% { transform: scale(.2); opacity: 0; } 41% { opacity: 1; } 54%, 100% { transform: scale(6); opacity: 0; } }
+  .pt { opacity: 0; transform-origin: center; animation: burst 7s cubic-bezier(.15,.9,.3,1) infinite; }
+  @keyframes burst { 0%, 40% { transform: translate(80px, 112px) scale(.3); opacity: 0; } 41% { opacity: 1; } 56% { transform: translate(calc(80px + var(--dx)), calc(112px + var(--dy))) rotate(var(--r, 0deg)) scale(1); opacity: 1; } 70%, 100% { transform: translate(calc(80px + var(--dx)), calc(130px + var(--dy))) rotate(var(--r, 0deg)) scale(.8); opacity: 0; } }
+  .cupbody, .handle { animation: shake 7s ease-in-out infinite; }
+  @keyframes shake { 0%, 38%, 50%, 100% { transform: none; } 40% { transform: scale(1.06, .94); } 43% { transform: scale(.96, 1.06) translateY(-3%); } 46% { transform: scale(1.02, .98); } }
+  .sticker { animation-duration: 7s; }
+  @keyframes stick { 0%, 42% { opacity: 0; transform: scale(.2) rotate(-40deg); } 48%, 93% { opacity: 1; transform: rotate(-12deg); } 100% { opacity: 0; transform: scale(.6) rotate(-12deg); } }
+</style>
+</head>
+<body>
+<script>var clickTag = "#"; if (/[?&]v=2/.test(location.search)) document.body.classList.add("v2");</script>
+<div class="ad" onclick="window.open(window.clickTag,'_blank')">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <i class="spark p1">✦</i><i class="spark k2 p2">✦</i><i class="spark k3 p3">✦</i>
+  <div class="awning"></div>
+  <div class="stage"><svg class="pour" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><clipPath id="cupin"><path d="M36 118H124V148Q124 184 80 184Q36 184 36 148Z"/></clipPath></defs>
+    <polygon class="flash" points="80,40 92,82 132,64 104,98 146,112 102,118 120,158 86,128 72,170 66,126 24,146 52,110 12,90 56,90 36,52 70,80" />
+    <circle class="ring" cx="80" cy="112" r="16" fill="none" stroke-width="5"/>
+    <g class="parts">
+      <g class="pt" style="--dx:-78px;--dy:-60px;--r:-200deg"><ellipse rx="7" ry="10" fill="#6b3a24"/><path d="M0 -8Q-3 0 0 8" stroke="#3b2418" stroke-width="2" fill="none"/></g>
+      <g class="pt" style="--dx:70px;--dy:-72px;--r:220deg"><ellipse rx="7" ry="10" fill="#6b3a24"/><path d="M0 -8Q-3 0 0 8" stroke="#3b2418" stroke-width="2" fill="none"/></g>
+      <g class="pt" style="--dx:-96px;--dy:6px;--r:160deg"><ellipse rx="6" ry="9" fill="#6b3a24"/><path d="M0 -7Q-3 0 0 7" stroke="#3b2418" stroke-width="2" fill="none"/></g>
+      <g class="pt" style="--dx:94px;--dy:-10px;--r:-150deg"><ellipse rx="6" ry="9" fill="#6b3a24"/><path d="M0 -7Q-3 0 0 7" stroke="#3b2418" stroke-width="2" fill="none"/></g>
+      <g class="pt" style="--dx:-12px;--dy:-92px;--r:180deg"><ellipse rx="7" ry="10" fill="#6b3a24"/><path d="M0 -8Q-3 0 0 8" stroke="#3b2418" stroke-width="2" fill="none"/></g>
+      <rect class="pt cf1" x="-5" y="-3" width="10" height="6" rx="1" style="--dx:-50px;--dy:-90px;--r:300deg"/>
+      <rect class="pt cf2" x="-5" y="-3" width="10" height="6" rx="1" style="--dx:44px;--dy:-98px;--r:-260deg"/>
+      <rect class="pt cf1" x="-5" y="-3" width="10" height="6" rx="1" style="--dx:100px;--dy:-48px;--r:200deg"/>
+      <rect class="pt cf2" x="-5" y="-3" width="10" height="6" rx="1" style="--dx:-100px;--dy:-34px;--r:-220deg"/>
+      <circle class="pt cf3" r="5" style="--dx:-66px;--dy:-24px"/>
+      <circle class="pt cf3" r="4" style="--dx:62px;--dy:-30px"/>
+      <circle class="pt cf1" r="4" style="--dx:20px;--dy:-70px"/>
+    </g>
+    <ellipse cx="80" cy="190" rx="66" ry="8" class="saucer"/>
+    <path class="handle" d="M124 128h10q16 0 16 16t-16 16h-10" fill="none" stroke-width="7"/>
+    <path class="cupbody" d="M36 118H124V148Q124 184 80 184Q36 184 36 148Z" stroke-width="6"/>
+    <g clip-path="url(#cupin)"><rect class="coffee" x="30" y="118" width="100" height="70"/><path class="wave" d="M20 122q10-5 20 0t20 0t20 0t20 0t20 0t20 0v8H20z"/></g>
+    <rect class="stream" x="96" y="14" width="7" height="110" rx="3.5"/>
+    <g class="jar">
+      <path class="glass" d="M112 6H162L156 72Q155 80 147 80H127Q119 80 118 72Z" stroke-width="5"/>
+      <path class="water" d="M116 34H158L156 70Q155 76 148 76H126Q120 76 119 70Z"/>
+      <path d="M112 6L100 12L113 18" fill="none" class="lip" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M161 18h8q10 0 10 12v14q0 12-10 12h-10" fill="none" class="lip" stroke-width="6"/>
+    </g>
+  </svg></div>
+  <div class="copy">
+    <p class="brand">Café Tranvía<small>Tostado en el barrio</small></p>
+    <div class="frames">
+    <p class="f f1">Tu primera parada<br> <em>de la mañana.</em></p>
+    <p class="f f2">Café + medialuna<br> <span class="price">$3.900</span></p>
+    <div class="f f3">Pedilo para llevar<br> <span class="cta">VER MENÚ →</span></div>
+    </div>
+  </div>
+  <div class="sticker"><span>desde</span><b>7</b><span>a. m.</span></div>
+  <span class="tag">Demo · marca ficticia</span>
+</div>
+</body>
+</html>
