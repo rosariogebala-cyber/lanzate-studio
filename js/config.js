@@ -1,7 +1,7 @@
 /* Datos editables de Lanzate Studio: contacto, demos y planes. */
 window.SITE = {
   marca: "Lanzate Studio",
-  email: "hola@example.com",
+  email: "rosariogebala@gmail.com",
   whatsapp: "5491166035111",
   linkedin: "https://www.linkedin.com/in/rosariogebala/",
   portfolioUrl: "",        // dirección del portfolio privado (por ejemplo, el de Lanzate Ads). Vacío = se oculta el botón
