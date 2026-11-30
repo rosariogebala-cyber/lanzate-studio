@@ -29,7 +29,7 @@ test("un solo h1 y titulo con meta description", () => {
   assert.match(html, /<title>[^<]{10,}<\/title>/);
   assert.match(html, /name="description" content="[^"]{50,}"/);
   assert.match(html, /href="#contenido"/);
-  assert.match(html, /rel="canonical" href="https:\/\/rosariogebala-cyber\.github\.io\/lanzate-studio\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/www\.lanzate\.com\.ar\/"/);
   assert.match(html, /property="og:url"/);
   assert.match(html, /application\/ld\+json/);
   assert.doesNotMatch(html, /Que necesitas\?/);
@@ -65,8 +65,8 @@ test("sitemap, robots y menu movil fuera del tabulador cuando esta cerrado", () 
   const robots = readFileSync(new URL("../robots.txt", import.meta.url), "utf8");
   const sitemap = readFileSync(new URL("../sitemap.xml", import.meta.url), "utf8");
   const studioCss = readFileSync(new URL("../css/studio.css", import.meta.url), "utf8");
-  assert.match(robots, /Sitemap: https:\/\/rosariogebala-cyber\.github\.io\/lanzate-studio\/sitemap\.xml/);
-  assert.match(sitemap, /<loc>https:\/\/rosariogebala-cyber\.github\.io\/lanzate-studio\/<\/loc>/);
+  assert.match(robots, /Sitemap: https:\/\/www\.lanzate\.com\.ar\/sitemap\.xml/);
+  assert.match(sitemap, /<loc>https:\/\/www\.lanzate\.com\.ar\/<\/loc>/);
   assert.match(main, /setAttribute\("inert"/);
   assert.match(main, /max-width: 900px/);
   assert.doesNotMatch(main, /scrolling=/);

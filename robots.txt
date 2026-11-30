@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rosariogebala-cyber.github.io/lanzate-studio/sitemap.xml
+Sitemap: https://www.lanzate.com.ar/sitemap.xml
