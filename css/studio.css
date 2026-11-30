@@ -33,7 +33,7 @@ a.hv-phone { transition: transform .5s cubic-bezier(.22,1,.36,1); }
 .section-dark .display-tab { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .16); color: #e4e5f3; }
 .section-dark .display-tab small { color: #9ea2c2; font-weight: 500; }
 .section-dark .display-tab[aria-selected="true"] { background: var(--lime); border-color: var(--lime); color: var(--ink); }
-.section-dark .display-tab[aria-selected="true"] small { color: rgba(14, 17, 48, .6); }
+.section-dark .display-tab[aria-selected="true"] small { color: rgba(14, 17, 48, .88); }
 .mail-controls { display: flex; flex-wrap: wrap; gap: 10px; }
 .mail-stage { display: flex; justify-content: center; }
 .mail-client { width: min(100%, 860px); border-radius: 18px; background: #fff; color: var(--ink); overflow: hidden; box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .7); transition: width .6s cubic-bezier(.22,1,.36,1), border-radius .6s ease, background .4s ease, color .4s ease; }

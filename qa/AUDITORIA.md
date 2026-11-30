@@ -1,35 +1,46 @@
 # Auditoría técnica — Lanzate Studio
 
-Fecha: 27 de noviembre de 2026. Alcance: `index.html` y los scripts de la landing (`js/main.js`, `js/studio.js`, `css/styles.css`). No se tocó la identidad visual, el copy comercial ni las demos.
+Fecha: 30 de noviembre de 2026. Alcance: la landing (`index.html`, `css/styles.css`, `css/studio.css`, `js/main.js`, `js/studio.js`). No se cambió la identidad visual, los colores de marca, las animaciones ni el copy comercial, salvo la frase rota «Que necesitas?» del bloque «Sobre mí».
 
-No hay repositorio Git ni URL publicada en el proyecto. Los campos del pedido seguían como marcadores (`[URL DEL REPOSITORIO]`, `[URL DE LA LANDING]`). Por eso no existe rama `qa/auditoria-optimizacion` ni pull request, y no se inventó un canonical, un `og:url` ni un sitemap con dominio falso.
+- Repositorio: https://github.com/rosariogebala-cyber/lanzate-studio
+- URL publicada: https://rosariogebala-cyber.github.io/lanzate-studio/
+- Stack: HTML, CSS y JavaScript, sin framework
+- Rama de trabajo: `qa/auditoria-optimizacion` (no se integró a `main`)
 
 ## Herramientas ejecutadas
 
 | Herramienta | Resultado |
 | --- | --- |
-| W3C Nu Html Checker, 27 nov 2026, sobre `index.html` | 0 mensajes después de las correcciones. Antes: 1 error (`a` sin `href` en el diálogo del playable) y 1 aviso (`scrolling` obsoleto en el iframe del comparador). |
-| axe-core 4.10.3, en Chrome, sobre `http://127.0.0.1:8766/` ya con las correcciones | 0 violaciones. No hay corrida previa: no se puede publicar un antes/después. |
-| `node --test qa/landing-checks.mjs` | 4 pruebas, 4 ok. Incluye contraste calculado de cuatro pares de color de la hoja de estilos. |
-| Lighthouse Mobile y Desktop | No se ejecutó. Node del sistema es x86_64 (`v24.15.0`) y Lighthouse se niega a abrir Chrome en una Mac arm64 porque mediría bajo Rosetta. No hay un Node arm64 instalado. No hay puntajes de Performance, Accessibility, Best Practices, SEO, LCP, CLS ni INP. |
-| INP de campo | No medible: no hay URL pública ni datos de CrUX. |
+| W3C Nu Html Checker, 30 nov 2026, sobre `index.html` ya corregido | 0 mensajes |
+| axe-core 4.10.3 en Chrome, `http://127.0.0.1:8793/`, después de las correcciones | 0 violaciones en el ancho de escritorio y en el de celular |
+| `node --test qa/landing-checks.mjs` | 5 pruebas, 5 ok |
+| Anchos 320, 375, 390, 768, 1024 y 1440 | Sin desborde horizontal de la página. En 320 y 375 el visor de la herramienta no bajó de 379 px; ahí `scrollWidth` coincidió con el ancho real de la ventana |
+| Lighthouse Mobile y Desktop | No se ejecutó. Node del sistema es x86_64 (`v24.15.0`) en una Mac arm64 y Lighthouse 12 se niega a abrir Chrome porque lo mediría bajo Rosetta. No hay un Node arm64 instalado |
+| PageSpeed Insights | No se ejecutó. La API respondió 429, cuota diaria agotada |
+| INP de campo | No medible: no hay datos de CrUX en esta corrida |
 
-Contraste calculado (WCAG, texto normal, mínimo 4.5:1): `#5d627c` sobre `#f7f6f2` = 5.54; `#0e1130` sobre `#d5f660` = 15.05; `#ffffff` sobre `#5a3df2` = 6.20; `#b9bcd6` sobre `#0e1130` = 9.84.
+No hay puntajes de Performance, Accessibility, Best Practices, SEO, LCP, CLS ni INP. No se inventan.
 
-## Correcciones hechas
+Contraste calculado (WCAG, texto normal, mínimo 4.5:1): `#5d627c` sobre `#f7f6f2` = 5.54; `#0e1130` sobre `#d5f660` = 15.05; `#ffffff` sobre `#5a3df2` = 6.20; `#b9bcd6` sobre `#0e1130` = 9.84. El subtítulo de la pestaña de email activa, antes `rgba(14, 17, 48, .6)` sobre `#d5f660`, daba 2.27. Con opacidad .88 da 5.60.
 
-- Menú móvil: el botón pasa a «Cerrar menú» al abrirse, queda asociado con `aria-controls` y Escape lo cierra devolviendo el foco.
-- Pestañas de emails y de banners: flechas, Inicio y Fin mueven la selección. Cada pestaña apunta a su panel.
-- El diálogo del playable tiene título accesible y el iframe toma el nombre del juego. El enlace de pantalla completa tiene `href`.
-- Enlaces que abren otra pestaña usan `rel="noopener noreferrer"`.
-- LinkedIn, mientras `linkedin` en `js/config.js` esté vacío, sale del orden del tabulador y no navega a `#`.
-- Los iframes de banners cargan con `loading="lazy"`. La foto frontal del hero tiene `fetchpriority="high"`.
-- La animación automática del comparador no corre si el sistema pide menos movimiento. El CSS de `prefers-reduced-motion` ya estaba.
-- Los nombres de marca que se escriben en las pestañas de email se escapan antes de entrar al HTML.
+## Hallazgos, por prioridad
 
-## Pendiente, sin cambiar el diseño
+| Archivo y línea | Problema | Gravedad | Impacto | Solución |
+| --- | --- | --- | --- | --- |
+| `index.html` head | Sin canonical, `og:url`, imagen social ni datos estructurados, con la URL ya publicada | Alta | La página se indexa peor y el enlace compartido no tiene ficha | Canonical, Open Graph, Twitter y JSON-LD con la URL real |
+| `robots.txt` | Sin línea `Sitemap` | Media | El mapa no se declara a los buscadores | `sitemap.xml` y la línea en `robots.txt` |
+| `js/main.js`, menú | En menos de 900 px el menú cerrado seguía en el tabulador y, al abrirlo, el foco no entraba | Alta | En el celular no se puede recorrer el menú con teclado | `inert` cerrado y foco en el primer enlace al abrir |
+| `css/studio.css`, pestaña activa | El subtítulo de la pestaña de email quedaba en 2.27:1 | Alta | No cumple WCAG 2.2 AA | Misma tinta, opacidad .88 (5.60:1) |
+| `index.html`, pie | Los títulos del pie eran `h3` y quedaban bajo el último `h2` | Media | El índice de la página mezcla el pie con la última sección | Pasan a `h2` con la misma tipografía de 14 px |
+| `js/main.js`, banners | El iframe usaba `scrolling`, atributo obsoleto | Baja | Aviso de validez HTML | Se saca el atributo; el recorte queda en CSS |
+| `js/studio.js`, pestañas | El panel del email no apuntaba a la pestaña elegida | Media | El lector de pantalla no anuncia qué email está abierto | `aria-labelledby` al cambiar de pestaña |
+| `index.html`, hero | Las dos fotos que no son LCP competían con la principal | Media | Puede retrasar el contenido más grande | `fetchpriority="low"` en esas dos |
+| `index.html`, sobre mí | «Que necesitas?» sin signos de pregunta y en tuteo | Baja | Se lee como un error en una página en voseo | «¿Qué necesitás? Acá estoy.» |
 
-- Canonical, Open Graph `og:url` / `og:image`, sitemap y la línea Sitemap de `robots.txt`: hace falta la URL pública.
-- LinkedIn y el WhatsApp/mail de ejemplo (`hola@example.com`, `5491123456789`) siguen siendo placeholders de `js/config.js`.
-- Lighthouse, cuando haya un Node arm64 o la landing esté online.
-- El bloque «¿Querés ver trabajos reales?» queda pegado al brief (los recuadros se tocan, no se superponen en el cálculo de cajas). Moverlo cambia el diseño: no se hizo en esta pasada.
+## Pendiente
+
+- Lighthouse y PageSpeed, cuando haya un Node arm64 o cuota de la API. Los objetivos de 90–100 no se pueden afirmar.
+- La imagen social es `img/hero-email.webp` (540×960). No hay una pieza de 1200×630; las redes pueden recortarla.
+- `portfolioUrl` en `js/config.js` sigue vacío a propósito: el botón «Ya tengo la clave» no apunta al portfolio de marcas.
+- Los planes de `js/config.js` no tienen bloque en la página. No se agregó una sección de precios.
+- La palabra decorativa «Studio» del hero se pasa unos píxeles del borde en 390 px y el escenario la recorta. No genera scroll.
