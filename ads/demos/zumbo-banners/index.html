@@ -47,7 +47,7 @@
   .vA .bus { animation: back 6s ease-in-out infinite alternate; }
   @keyframes back { from { transform: translateX(0); } to { transform: translateX(14px); } }
   .vA .rider { animation: ride 3s ease-in-out infinite alternate; }
-  @keyframes ride { from { transform: translateX(-6px); } to { transform: translateX(8px); } }
+  @keyframes ride { from { transform: translate(-6px, 70px); } to { transform: translate(8px, 70px); } }
   .vA .wheel { transform-box: fill-box; transform-origin: center; animation: spin .7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -126,7 +126,7 @@
         <path class="trail" d="M-40 138H70" stroke="#c6ff3d" stroke-width="7" stroke-linecap="round"/>
         <path class="trail" d="M-40 154H40" stroke="#c6ff3d" stroke-width="5" stroke-linecap="round" opacity=".5" style="animation-delay:-.3s"/>
         <path class="trail" d="M-40 118H30" stroke="#c6ff3d" stroke-width="4" stroke-linecap="round" opacity=".35" style="animation-delay:-.15s"/>
-        <g class="rider" transform="translate(40 52)">
+        <g class="rider" transform="translate(0 70)">
           <g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="scale(.82)">
             <circle class="wheel" cx="45" cy="80" r="32" stroke-dasharray="40 10"/><circle class="wheel" cx="175" cy="80" r="32" stroke-dasharray="40 10"/>
             <path d="M45 80l40-44h60l30 44M85 36l25 44h-65M110 80l35-44M80 22h24M145 36l-6-18h18"/>
