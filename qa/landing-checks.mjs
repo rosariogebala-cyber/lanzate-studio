@@ -27,6 +27,10 @@ test("un solo h1 y titulo con meta description", () => {
   assert.match(html, /<title>[^<]{10,}<\/title>/);
   assert.match(html, /name="description" content="[^"]{50,}"/);
   assert.match(html, /href="#contenido"/);
+  assert.match(html, /rel="canonical" href="https:\/\/rosariogebala-cyber\.github\.io\/lanzate-studio\/"/);
+  assert.match(html, /property="og:url"/);
+  assert.match(html, /application\/ld\+json/);
+  assert.doesNotMatch(html, /Que necesitas\?/);
 });
 
 test("scripts al final con defer y fuentes con display=swap", () => {
@@ -44,6 +48,19 @@ test("movimiento reducido y teclado de menu, pestanas y dialogo", () => {
   assert.match(studio, /prefers-reduced-motion/);
   assert.match(studio, /noopener noreferrer/);
   assert.match(main, /loading="lazy"/);
+});
+
+test("sitemap, robots y menu movil fuera del tabulador cuando esta cerrado", () => {
+  const robots = readFileSync(new URL("../robots.txt", import.meta.url), "utf8");
+  const sitemap = readFileSync(new URL("../sitemap.xml", import.meta.url), "utf8");
+  const studioCss = readFileSync(new URL("../css/studio.css", import.meta.url), "utf8");
+  assert.match(robots, /Sitemap: https:\/\/rosariogebala-cyber\.github\.io\/lanzate-studio\/sitemap\.xml/);
+  assert.match(sitemap, /<loc>https:\/\/rosariogebala-cyber\.github\.io\/lanzate-studio\/<\/loc>/);
+  assert.match(main, /setAttribute\("inert"/);
+  assert.match(main, /max-width: 900px/);
+  assert.doesNotMatch(main, /scrolling=/);
+  assert.match(css, /footer-grid h2/);
+  assert.match(studioCss, /rgba\(14, 17, 48, \.88\)/);
 });
 
 test("contraste AA de los textos de cuerpo sobre papel y tinta", () => {

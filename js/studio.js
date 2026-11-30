@@ -31,6 +31,8 @@
     var m = (S.emails || [])[i]; if (!m) return;
     cur = i;
     $$(".display-tab", tabs).forEach(function (t, j) { t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+    var panel = $("#mail-preview");
+    if (panel) panel.setAttribute("aria-labelledby", "mail-tab-" + i);
     frame.title = "Vista previa: " + m.marca + ", " + m.tipo;
     $("[data-mail-from]").textContent = m.marca;
     $("[data-mail-av]").textContent = m.marca.charAt(0);
@@ -41,7 +43,7 @@
   };
   if (tabs && frame) {
     tabs.innerHTML = (S.emails || []).map(function (m, i) {
-      return '<button type="button" class="display-tab" role="tab" id="mail-tab-' + i + '" aria-controls="mail-preview" data-i="' + i + '">' + esc(m.marca) + ' <small>· ' + esc(m.tipo) + '</small></button>';
+      return '<button type="button" class="display-tab" role="tab" id="mail-tab-' + i + '" aria-controls="mail-preview" aria-selected="' + (i === 0 ? "true" : "false") + '" tabindex="' + (i === 0 ? "0" : "-1") + '" data-i="' + i + '">' + esc(m.marca) + ' <small>· ' + esc(m.tipo) + '</small></button>';
     }).join("");
     tabs.addEventListener("click", function (e) { var t = e.target.closest(".display-tab"); if (t) load(+t.dataset.i); });
     tabs.addEventListener("keydown", function (e) {

@@ -32,13 +32,26 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
   var nav = $("[data-nav]"), toggle = $("[data-nav-toggle]");
+  var navMq = window.matchMedia("(max-width: 900px)");
+  var syncNav = function () {
+    if (!nav) return;
+    if (navMq.matches && !nav.classList.contains("is-open")) nav.setAttribute("inert", "");
+    else nav.removeAttribute("inert");
+  };
   var setNav = function (open) {
     nav.classList.toggle("is-open", open);
     document.body.classList.toggle("nav-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
     toggle.innerHTML = open ? '<i class="bi bi-x-lg" aria-hidden="true"></i>' : '<i class="bi bi-list" aria-hidden="true"></i>';
+    syncNav();
+    if (open) {
+      var first = nav.querySelector("a");
+      if (first) first.focus();
+    }
   };
+  syncNav();
+  if (navMq.addEventListener) navMq.addEventListener("change", syncNav);
   if (toggle) toggle.addEventListener("click", function () { setNav(!nav.classList.contains("is-open")); });
   if (nav) $$("a", nav).forEach(function (a) { a.addEventListener("click", function () { setNav(false); }); });
   document.addEventListener("keydown", function (e) {
@@ -155,7 +168,7 @@
     });
   };
   var frameBox = function (src, w, h, title, scroll) {
-    return '<div class="banner-box" data-w="' + w + '" data-h="' + h + '"><iframe src="' + esc(src) + '" width="' + w + '" height="' + h + '" title="' + esc(title) + '" loading="lazy" scrolling="' + (scroll ? "yes" : "no") + '"></iframe></div>';
+    return '<div class="banner-box" data-w="' + w + '" data-h="' + h + '"><iframe src="' + esc(src) + '" width="' + w + '" height="' + h + '" title="' + esc(title) + '" loading="lazy"' + (scroll ? ' class="is-scroll"' : "") + '></iframe></div>';
   };
   var renderItems = function (c) {
     if (mode.id === "static") {
@@ -188,6 +201,7 @@
   var renderCampaign = function (ci) {
     var c = mode.list[ci]; if (!c) return;
     $$(".display-tab", tabs).forEach(function (t, j) { t.setAttribute("aria-selected", String(j === ci)); t.tabIndex = j === ci ? 0 : -1; });
+    stage.setAttribute("aria-labelledby", "display-tab-" + ci);
     vers.innerHTML = '<span class="display-info">' + (c.cliente ? esc(c.cliente) + " · " : "") + esc(c.anio || "") + '</span>' +
       (c.versiones && c.versiones.length > 1 ? c.versiones.map(function (v, j) { return '<button type="button" class="display-ver" data-v="' + j + '">' + esc(v.nombre) + '</button>'; }).join("") : "");
     if (replay) replay.parentNode.hidden = mode.id !== "anim";
@@ -197,7 +211,7 @@
     mode = MODES[mi];
     if (modesEl) $$(".display-mode", modesEl).forEach(function (b, j) { b.setAttribute("aria-pressed", String(j === mi)); });
     tabs.innerHTML = mode.list.map(function (c, i) {
-      return '<button type="button" class="display-tab" role="tab" id="display-tab-' + i + '" aria-controls="display-stage" data-i="' + i + '">' + esc(c.marca) + '</button>';
+      return '<button type="button" class="display-tab" role="tab" id="display-tab-' + i + '" aria-controls="display-stage" aria-selected="' + (i === 0 ? "true" : "false") + '" tabindex="' + (i === 0 ? "0" : "-1") + '" data-i="' + i + '">' + esc(c.marca) + '</button>';
     }).join("");
     renderCampaign(0);
   };
