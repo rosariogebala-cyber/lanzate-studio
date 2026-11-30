@@ -2,3 +2,6 @@
 *.zip
 _tmp/
 _to_delete/
+.vercel
+.env
+.env.*

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel | Lanzate Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink: #0e1130; --muted: #5d627c; --paper: #f7f6f2; --violet: #5a3df2; --lime: #d5f660; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; }
+    h1, h2 { font-family: "Bricolage Grotesque", Inter, sans-serif; text-wrap: balance; letter-spacing: -.03em; margin: 0; }
+    p { text-wrap: pretty; margin: 0; }
+    .wrap { width: min(880px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 72px; }
+    .gate, .panel { background: #fff; border-radius: 24px; padding: 28px; box-shadow: 0 18px 50px -28px rgba(14, 17, 48, .4); }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); }
+    .lead { margin-top: 8px; color: var(--muted); max-width: 36em; }
+    form { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+    input { flex: 1; min-width: 180px; border: 1.5px solid #e5e3dc; border-radius: 999px; padding: 12px 16px; font: inherit; }
+    button { border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: 600 15px/1 Inter, sans-serif; padding: 12px 18px; cursor: pointer; }
+    .error { color: #9a2340; margin-top: 12px; }
+    .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 28px; }
+    .num { background: var(--ink); color: #fff; border-radius: 20px; padding: 18px; }
+    .num strong { display: block; font: 800 clamp(2rem, 5vw, 3rem)/1 "Bricolage Grotesque", Inter, sans-serif; }
+    .num span { color: #b9bcd6; font-size: 14px; }
+    .num:first-child { background: var(--violet); }
+    .num:first-child span { color: #efeaff; }
+    h2 { margin-top: 32px; font-size: 1.4rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 0; border-bottom: 1px solid #e5e3dc; }
+    th { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .bars { display: grid; gap: 10px; margin-top: 14px; }
+    .bar { display: grid; grid-template-columns: 9.5em 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+    .bar i { display: block; height: 8px; border-radius: 99px; background: var(--lime); }
+    .out { margin-top: 28px; background: none; color: var(--muted); padding: 0; }
+    @media (max-width: 640px) { .nums, .bar { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="gate" id="gate">
+      <h1>Panel de Lanzate&nbsp;Studio.</h1>
+      <p class="lead">Gente única que entra al sitio y pedidos de cotización por WhatsApp o por mail.</p>
+      <form id="login">
+        <label class="sr" for="clave" style="position:absolute;width:1px;height:1px;overflow:hidden">Clave</label>
+        <input id="clave" type="password" autocomplete="current-password" required placeholder="Clave">
+        <button type="submit">Entrar</button>
+      </form>
+      <p class="error" id="error" role="alert"></p>
+    </section>
+    <section class="panel" id="panel" hidden>
+      <h1>Así viene el&nbsp;sitio.</h1>
+      <p class="lead">Una persona cuenta una vez en el período, aunque entre varias veces. Un pedido es un clic en «Mandar brief» o «Por mail».</p>
+      <div class="nums">
+        <div class="num"><strong id="u30">0</strong><span>Gente única, 30&nbsp;días</span></div>
+        <div class="num"><strong id="p30">0</strong><span>Pedidos, 30&nbsp;días</span></div>
+        <div class="num"><strong id="hoy">0</strong><span>Gente única hoy</span></div>
+      </div>
+      <h2>Últimos 14&nbsp;días</h2>
+      <table>
+        <thead><tr><th>Día</th><th>Gente única</th><th>Pedidos</th></tr></thead>
+        <tbody id="serie"></tbody>
+      </table>
+      <h2>De dónde salen los&nbsp;pedidos</h2>
+      <div class="bars" id="canales"></div>
+      <button class="out" id="salir" type="button">Cerrar sesión</button>
+    </section>
+  </main>
+  <script>
+    var KEY = "lz-panel-key";
+    var NOMBRES = {
+      "whatsapp-brief": "Brief por WhatsApp",
+      "mail-brief": "Brief por mail",
+      whatsapp: "Consulta por WhatsApp",
+      mail: "Consulta por mail",
+      acceso: "Pedido de acceso"
+    };
+    function show(data) {
+      document.getElementById("gate").hidden = true;
+      document.getElementById("panel").hidden = false;
+      document.getElementById("u30").textContent = data.dias30.unicos;
+      document.getElementById("p30").textContent = data.dias30.pedidos;
+      document.getElementById("hoy").textContent = data.hoy.unicos;
+      document.getElementById("serie").innerHTML = data.serie.map(function (d) {
+        return "<tr><td>" + d.dia.slice(8) + "/" + d.dia.slice(5, 7) + "</td><td>" + d.unicos + "</td><td>" + d.pedidos + "</td></tr>";
+      }).join("");
+      var canales = data.dias30.canales || {};
+      var max = Math.max.apply(null, Object.keys(NOMBRES).map(function (k) { return canales[k] || 0; }).concat([1]));
+      document.getElementById("canales").innerHTML = Object.keys(NOMBRES).map(function (k) {
+        var n = canales[k] || 0;
+        return '<div class="bar"><span>' + NOMBRES[k] + '</span><i style="width:' + Math.round(n / max * 100) + '%"></i><b>' + n + "</b></div>";
+      }).join("");
+    }
+    function load(key) {
+      return fetch("https://lanzate-studio-panel.vercel.app/api/panel", { headers: { "x-panel-key": key } }).then(function (r) {
+        if (r.status === 401) throw new Error("clave");
+        if (!r.ok) throw new Error("registro");
+        return r.json();
+      });
+    }
+    document.getElementById("login").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var key = document.getElementById("clave").value;
+      document.getElementById("error").textContent = "";
+      load(key).then(function (data) {
+        sessionStorage.setItem(KEY, key);
+        show(data);
+      }).catch(function (err) {
+        document.getElementById("error").textContent = err.message === "clave" ? "Esa clave no es." : "No pude leer el registro.";
+      });
+    });
+    document.getElementById("salir").addEventListener("click", function () {
+      sessionStorage.removeItem(KEY);
+      location.reload();
+    });
+    var saved = sessionStorage.getItem(KEY);
+    if (saved) load(saved).then(show).catch(function () { sessionStorage.removeItem(KEY); });
+  </script>
+</body>
+</html>

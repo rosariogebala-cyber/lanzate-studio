@@ -6,6 +6,8 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = readFileSync(new URL("../css/styles.css", import.meta.url), "utf8");
 const main = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
 const studio = readFileSync(new URL("../js/studio.js", import.meta.url), "utf8");
+const stats = readFileSync(new URL("../js/stats.js", import.meta.url), "utf8");
+const config = readFileSync(new URL("../js/config.js", import.meta.url), "utf8");
 
 function lin(c) {
   const x = c / 255;
@@ -35,7 +37,8 @@ test("un solo h1 y titulo con meta description", () => {
 
 test("scripts al final con defer y fuentes con display=swap", () => {
   assert.match(html, /display=swap/);
-  assert.equal((html.match(/<script defer src="js\//g) || []).length, 3);
+  assert.equal((html.match(/<script defer src="js\//g) || []).length, 4);
+  assert.match(html, /js\/stats\.js/);
 });
 
 test("movimiento reducido y teclado de menu, pestanas y dialogo", () => {
@@ -48,6 +51,14 @@ test("movimiento reducido y teclado de menu, pestanas y dialogo", () => {
   assert.match(studio, /prefers-reduced-motion/);
   assert.match(studio, /noopener noreferrer/);
   assert.match(main, /loading="lazy"/);
+});
+
+test("visitas unicas y pedidos se avisan sin frenar el clic", () => {
+  assert.match(config, /statsUrl:/);
+  assert.match(stats, /send\("visita"\)/);
+  assert.match(stats, /data-wa-brief/);
+  assert.match(stats, /data-mail-brief/);
+  assert.match(stats, /sendBeacon/);
 });
 
 test("sitemap, robots y menu movil fuera del tabulador cuando esta cerrado", () => {

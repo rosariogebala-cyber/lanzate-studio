@@ -5,6 +5,7 @@ window.SITE = {
   whatsapp: "5491166035111",
   linkedin: "https://www.linkedin.com/in/rosariogebala/",
   portfolioUrl: "",        // dirección del portfolio privado (por ejemplo, el de Lanzate Ads). Vacío = se oculta el botón
+  statsUrl: "https://lanzate-studio-panel.vercel.app/api/evento",
 
   /* Emails de demo (marcas ficticias) */
   emails: [
