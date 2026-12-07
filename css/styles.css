@@ -423,7 +423,7 @@ li, blockquote, figcaption { text-wrap: pretty; }
   .hero-visual { width: min(560px, 100%); height: 560px; margin-inline: auto; }
   .hero-sun { left: 50%; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .nav { position: fixed; inset: 72px 0 0; flex-direction: column; align-items: stretch; gap: 0; padding: 20px; background: var(--paper); color: var(--ink); transform: translateX(100%); transition: transform .5s cubic-bezier(.22,1,.36,1); }
   .nav.is-open { transform: none; }
   .nav a:not(.btn) { padding: 16px 4px; border-bottom: 1px solid var(--line); font-size: 18px; opacity: 1; }
@@ -431,6 +431,9 @@ li, blockquote, figcaption { text-wrap: pretty; }
   .nav-actions .btn { flex: 1; padding: 14px; font-size: 16px; }
   .nav-toggle { display: block; }
   body.nav-open .site-header { background: var(--paper); color: var(--ink); }
+  .nav { overflow-y: auto; }
+}
+@media (max-width: 900px) {
   .plans, .vs { grid-template-columns: 1fr; }
   .plan.is-featured, .plan.is-featured.reveal.is-in { transform: none; }
   .faq-grid { grid-template-columns: 1fr; gap: 32px; }
