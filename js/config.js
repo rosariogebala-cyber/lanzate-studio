@@ -71,7 +71,7 @@ window.SITE = {
         "Landing de campaña",
         "Set de banners en todos los tamaños",
         "Playable opcional",
-        "Carga en Salesforce Marketing Cloud, HubSpot o Braze",
+        "Entrega en ZIP, lista para subir a Salesforce Marketing Cloud, HubSpot o Braze",
         "2 rondas de ajustes incluidas"
       ]
     },
