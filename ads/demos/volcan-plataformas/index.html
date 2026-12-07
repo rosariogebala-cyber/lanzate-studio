@@ -7,6 +7,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #1a0d2e; touch-action: manipulation; user-select: none; }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: .16; mix-blend-mode: soft-light; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
   body { font-family: "Trebuchet MS", "Avenir Next", system-ui, sans-serif; color: #fff; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .ui { position: absolute; inset: 0; pointer-events: none; }
@@ -28,7 +29,7 @@
   .end h2, .end p, .end .cta { position: relative; z-index: 1; }
   .end h2 { font-size: 7.4vmin; line-height: 1.05; text-shadow: 0 .45vmin 1.4vmin rgba(0,0,0,.55); }
   .end p { font-size: 4vmin; text-shadow: 0 .35vmin 1vmin rgba(0,0,0,.6); }
-  .cta { padding: 2.2vh 9vw; border: 0; border-radius: 99px; background: #ffcf3a; color: #3b0d14; font: 900 4.8vmin/1 inherit; font-family: inherit; box-shadow: 0 1.2vh 0 #a3700b; cursor: pointer; }
+  .cta { padding: 2.2vh 9vw; border: 0; border-radius: 99px; background: #ffcf3a; color: #3b0d14; font: 900 4.8vmin/1 inherit; font-family: inherit; box-shadow: 0 1.2vh 0 #a3700b; cursor: default; pointer-events: none; }
   .legal { position: absolute; bottom: 1.2vh; left: 0; right: 0; text-align: center; font-size: 2.3vmin; opacity: .55; pointer-events: none; }
   @keyframes blink { 50% { opacity: .35; } }
   @keyframes tap { 50% { transform: translateY(-1.5vh) scale(.9); } }
@@ -83,6 +84,11 @@
   var P = { x: 40, y: floors[0].y, vy: 0, floor: 0, state: "idle", t: 0, stun: 0, dir: 1, climbY: 0 };
   var SPEED = 112, GRAV = 1500, JUMP = 520;
   var playing = false, ended = false, time = 35, score = 0, last = 0, particles = [], erupt = -1;
+  var bg = new Image();
+  bg.src = "images/fondo.jpg";
+  var smoke = new Image();
+  smoke.src = "images/humo.png";
+  var smokeT = -1;
 
   function start() {
     if (playing || ended) return;
@@ -144,98 +150,40 @@
     if (ended) return;
     ended = true; playing = false;
     document.querySelector(".hud").classList.add("hidden");
-    if (won) { P.state = "win"; erupt = 0; burst(P.x, P.y - 30, "#ffcf3a"); burst(P.x, P.y - 30, "#ff7a2f"); }
+    if (won) { P.state = "win"; burst(P.x, P.y - 30, "#ffcf3a"); burst(P.x, P.y - 30, "#ff7a2f"); }
+    if (smokeT < 0) smokeT = 0;
     else { document.getElementById("endTitle").innerHTML = "¡Se terminó<br>el&nbsp;tiempo!"; document.getElementById("endText").innerHTML = "Igual te ganaste una muestra del nuevo Extra&nbsp;Picante."; }
     setTimeout(function () { document.getElementById("end").classList.remove("hidden"); }, won ? 1500 : 300);
   }
-  document.getElementById("exit").addEventListener("click", function () { window.open(window.clickTag, "_blank"); });
-
   /* ---------- Dibujo ---------- */
   function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
-  function drawVolcano() {
-    var cx = 180, lip = 118, flick = Math.sin(Date.now() / 160);
-    ctx.fillStyle = "#c46b7a";
-    ctx.beginPath();
-    ctx.moveTo(cx - 24, lip);
-    ctx.quadraticCurveTo(70, 340, 4, VH + 8);
-    ctx.lineTo(cx, VH + 8);
-    ctx.lineTo(cx - 4, lip + 6);
-    ctx.fill();
-    ctx.fillStyle = "#6a243c";
-    ctx.beginPath();
-    ctx.moveTo(cx + 6, lip - 2);
-    ctx.quadraticCurveTo(292, 340, 356, VH + 8);
-    ctx.lineTo(cx - 8, VH + 8);
-    ctx.lineTo(cx - 2, lip + 4);
-    ctx.fill();
-    ctx.fillStyle = "#e39aaa";
-    ctx.beginPath();
-    ctx.moveTo(cx - 20, lip + 10);
-    ctx.quadraticCurveTo(88, 300, 36, 520);
-    ctx.quadraticCurveTo(78, 340, cx - 8, lip + 18);
-    ctx.fill();
-    ctx.fillStyle = "rgba(255, 220, 200, .28)";
-    var t = Date.now() / 1000;
-    for (var i = 0; i < 3; i++) {
-      var ph = (t * .32 + i * .34) % 1;
-      ctx.globalAlpha = (1 - ph) * .5;
-      ctx.beginPath();
-      ctx.arc(cx + (i - 1) * 12 + Math.sin(t * 1.4 + i) * 5, lip - 16 - ph * 52, 6 + ph * 12, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    var my = lip + 4;
-    var boom = erupt < 0 ? 0 : Math.min(1, erupt / .45);
-    var tip = 58 + boom * 36;
-    ctx.fillStyle = "#2a1018";
-    ctx.beginPath();
-    ctx.ellipse(cx, my, 30, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = .9 + Math.sin(Date.now() / 280) * .1;
-    ctx.fillStyle = "#ff7a2f";
-    ctx.beginPath();
-    ctx.ellipse(cx, my + 2, 16, 6.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(cx - 20, 0, 40, my + 1);
-    ctx.ellipse(cx, my + 2, 16, 6.5, 0, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.fillStyle = "#ff7a2f";
-    ctx.beginPath();
-    ctx.moveTo(cx - 8, my + 5);
-    ctx.quadraticCurveTo(cx - 14 - flick * (2 + boom * 5), lip - tip * .55, cx - 2, lip - tip * .82 - flick * 5);
-    ctx.quadraticCurveTo(cx + 3, lip - tip * .45, cx + 5, lip - tip - flick * 4);
-    ctx.quadraticCurveTo(cx + 16 + flick * (2 + boom * 5), lip - tip * .5, cx + 8, my + 5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#fff4c2";
-    ctx.beginPath();
-    ctx.moveTo(cx - 3, my + 4);
-    ctx.quadraticCurveTo(cx - 1, lip - tip * .35, cx + 1, lip - tip * .62 - flick * 2);
-    ctx.quadraticCurveTo(cx + 5, lip - tip * .28, cx + 3, my + 4);
-    ctx.fill();
-    ctx.restore();
-    ctx.strokeStyle = "#2a1018";
-    ctx.lineWidth = 8;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.ellipse(cx, my, 30, 12, 0, 0.15, Math.PI - 0.15);
-    ctx.stroke();
-    ctx.fillStyle = "#fff6c8";
-    ctx.beginPath();
-    ctx.ellipse(cx, my + 3, 6, 2.4, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
   function drawBg() {
-    var g = ctx.createLinearGradient(0, 0, 0, VH);
-    g.addColorStop(0, "#2a1048"); g.addColorStop(.6, "#5a1d4a"); g.addColorStop(1, "#b3261e");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-    drawVolcano();
-    // ladrillos de la torre
-    ctx.fillStyle = "rgba(255,255,255,.04)";
-    for (var y = 120; y < VH; y += 22) for (var x = (y / 22 % 2) * 18; x < VW; x += 36) ctx.fillRect(x + 2, y + 2, 32, 18);
+    ctx.fillStyle = "#1a0a12";
+    ctx.fillRect(0, 0, VW, VH);
+    if (!bg.complete || !bg.naturalWidth) return;
+    var s = Math.max(VW / bg.naturalWidth, VH / bg.naturalHeight);
+    var dw = bg.naturalWidth * s, dh = bg.naturalHeight * s;
+    ctx.drawImage(bg, (VW - dw) / 2, (VH - dh) / 2, dw, dh);
+  }
+  function drawDim() {
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "rgba(0,0,0,.5)";
+    ctx.fillRect(0, 0, cv.width / dpr, cv.height / dpr);
+    ctx.restore();
+  }
+  function drawSmoke() {
+    if (smokeT < 0 || !smoke.complete || !smoke.naturalWidth || !bg.naturalWidth) return;
+    var e = 1 - Math.pow(1 - Math.min(1, smokeT / 0.9), 3);
+    var fit = Math.max(VW / bg.naturalWidth, VH / bg.naturalHeight);
+    var dw = bg.naturalWidth * fit;
+    var craterX = (VW - dw) / 2 + 700 * fit;
+    var craterY = 430 * fit;
+    var h = 36 + 300 * e;
+    var w = h * (smoke.naturalWidth / smoke.naturalHeight);
+    var x = craterX - w * (591 / 795);
+    var y = craterY - h * (1201 / 1400);
+    ctx.drawImage(smoke, x, y, w, h);
   }
   function drawFloors() {
     floors.forEach(function (f, i) {
@@ -372,7 +320,11 @@
     ctx.fillStyle = "#1a0d2e"; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
     if (erupt >= 0) erupt += dt;
-    drawBg(); drawFloors(); drawObstacles(); drawItems(); drawEruption(dt); drawPlayer(); drawParticles(dt);
+    if (smokeT >= 0) smokeT += dt;
+    drawBg(); drawDim(); drawSmoke(); drawFloors(); drawObstacles(); drawItems(); drawPlayer(); drawParticles(dt);
+    var vg = ctx.createRadialGradient(VW / 2, VH * .4, VW * .2, VW / 2, VH * .55, VH * .75);
+    vg.addColorStop(0, "rgba(255,220,180,0)"); vg.addColorStop(1, "rgba(20,6,16,.34)");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, VW, VH);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

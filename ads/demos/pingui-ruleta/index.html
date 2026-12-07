@@ -3,107 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Pingüi Helados · Ruleta (demo)</title>
+<title>Pingüi Helados · Atrapar (demo)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { width: 100%; height: 100%; overflow: hidden; }
-  body { font-family: "Trebuchet MS", "Avenir Next", system-ui, sans-serif; color: #2b1b3d; background: linear-gradient(180deg, #bff3e6 0%, #fff4e8 60%, #ffd9e6 100%); user-select: none; }
-  .ad { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 6vh 6vw 4vh; }
-  .drip { position: absolute; inset: 0 0 auto; height: 9vh; background: radial-gradient(circle at 10% 0, #ff6fa1 0 38%, transparent 39%) 0 0/16vw 9vh repeat-x, #ff6fa1; clip-path: polygon(0 0,100% 0,100% 40%,92% 70%,84% 45%,74% 85%,64% 50%,52% 75%,42% 45%,30% 90%,20% 50%,10% 72%,0 45%); }
-  .logo { position: relative; z-index: 1; margin-top: 3vh; text-align: center; }
-  .logo b { display: block; font-size: 8.5vmin; letter-spacing: -.02em; color: #2b1b3d; }
-  .logo b span { color: #ff4f8b; }
-  .logo small { font-size: 3.2vmin; letter-spacing: .3em; text-transform: uppercase; color: #3a9e86; font-weight: 700; }
-  h1 { margin-top: 2.4vh; text-align: center; font-size: 5.6vmin; line-height: 1.1; }
-  h1 em { font-style: normal; color: #ff4f8b; }
-  .wheel-wrap { position: relative; width: min(78vw, 44vh); aspect-ratio: 1; margin-top: 3vh; }
-  .pointer { position: absolute; left: 50%; top: -3%; z-index: 3; width: 11%; aspect-ratio: .8; translate: -50% 0; background: #2b1b3d; clip-path: polygon(50% 100%, 0 0, 100% 0); filter: drop-shadow(0 3px 2px rgba(0,0,0,.2)); }
-  svg.wheel { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 2.2vmin #fff, 0 0 0 3.2vmin #2b1b3d, 0 3vh 6vh rgba(43,27,61,.25); transition: transform 4.6s cubic-bezier(.16,.84,.12,1); will-change: transform; }
-  .hub { position: absolute; left: 50%; top: 50%; width: 20%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #fff; border: 1.4vmin solid #2b1b3d; display: grid; place-items: center; font-size: 6vmin; }
-  .cta { margin-top: auto; padding: 2.2vh 9vw; border: 0; border-radius: 99px; background: #2b1b3d; color: #fff; font: 700 5vmin/1 inherit; font-family: inherit; box-shadow: 0 1.4vh 0 #ff4f8b; cursor: pointer; animation: bob 1.4s ease-in-out infinite; }
-  .cta:active { transform: translateY(1vh); box-shadow: 0 .4vh 0 #ff4f8b; }
-  .hand { position: absolute; right: 18%; bottom: 7%; font-size: 9vmin; animation: tap 1.4s ease-in-out infinite; pointer-events: none; }
-  .legal { margin-top: 1.6vh; font-size: 2.4vmin; opacity: .6; text-align: center; }
-  @keyframes bob { 50% { transform: translateY(-.8vh); } }
-  @keyframes tap { 50% { transform: translate(-1vw, -1.5vh) scale(.9); } }
-  /* Endcard */
-  .end { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6vh; padding: 8vw; text-align: center; background: radial-gradient(circle at 50% 35%, #fff 0 30%, #ffd9e6 70%); opacity: 0; pointer-events: none; transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); transform: scale(1.04); }
-  .end.on { opacity: 1; pointer-events: auto; transform: none; }
-  .end .prize { font-size: 22vmin; animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
-  .end h2 { font-size: 7.5vmin; line-height: 1.05; }
-  .end h2 span { color: #ff4f8b; }
-  .end p { font-size: 4vmin; max-width: 80%; }
-  .end .cta { margin-top: 1vh; animation: none; }
-  .confetti { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .confetti i { position: absolute; top: -5%; width: 2vmin; height: 3.4vmin; border-radius: 1px; animation: fall linear forwards; }
-  @keyframes pop { from { transform: scale(.2) rotate(-20deg); opacity: 0; } }
-  @keyframes fall { to { transform: translateY(115vh) rotate(720deg); } }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #f3c9d4; touch-action: none; user-select: none; }
+  body { font-family: "Trebuchet MS", "Avenir Next", system-ui, sans-serif; color: #2b1b3d; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ui { position: absolute; inset: 0; pointer-events: none; }
+  .top { position: absolute; left: 0; right: 0; top: calc(var(--oy, 0px) + 88px * var(--sc, 1)); display: flex; flex-direction: column; align-items: center; gap: 1.6vh; text-align: center; }
+  .logo { font-weight: 800; font-size: 10.4vmin; letter-spacing: -.03em; line-height: .9; text-shadow: 0 1px 0 rgba(255,255,255,.65); text-wrap: balance; }
+  .logo span { color: #e23d78; }
+  .logo small { display: block; margin-top: .4em; font-size: .38em; letter-spacing: .22em; text-transform: uppercase; color: #2f8f78; }
+  h1 { position: absolute; left: 8vw; right: 8vw; top: calc(var(--oy, 0px) + 286px * var(--sc, 1)); margin: 0; font-size: 5.8vmin; line-height: 1.12; font-weight: 800; text-align: center; text-wrap: balance; text-shadow: 0 1px 0 rgba(255,255,255,.75); }
+  h1 em { font-style: normal; color: #e23d78; }
+  .score { padding: .7vh 3.4vw; border-radius: 99px; background: rgba(43,27,61,.88); color: #fff; font-weight: 800; font-size: 3.6vmin; }
+  .end { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; padding: 8vw; text-align: center; background: radial-gradient(circle at 50% 28%, #fff 0 28%, #ffd0e0 62%, #f3b7c8 100%); opacity: 0; pointer-events: none; transition: opacity .55s cubic-bezier(.22,1,.36,1); }
+  .end.on { opacity: 1; pointer-events: auto; }
+  .end h2 { font-size: 7.6vmin; line-height: 1.02; }
+  .end h2 span { color: #e23d78; }
+  .end p { font-size: 3.8vmin; max-width: 18em; }
+  .cta { padding: 2.1vh 8vw; border: 0; border-radius: 99px; background: #2b1b3d; color: #fff; font: 800 4.6vmin/1 inherit; cursor: default; pointer-events: none; box-shadow: 0 1.2vh 0 #e23d78; }
+  .legal { position: absolute; left: 0; right: 0; bottom: 1.2vh; text-align: center; font: 2.3vmin system-ui, sans-serif; opacity: .6; }
 </style>
 </head>
 <body>
 <script>var clickTag = "#";</script>
-<div class="ad">
-  <div class="drip"></div>
-  <div class="logo"><b>Pingüi <span>Helados</span></b><small>Heladería artesanal</small></div>
-  <h1>¡Girá la ruleta<br>y <em>ganá tu helado!</em></h1>
-  <div class="wheel-wrap">
-    <div class="pointer"></div>
-    <svg class="wheel" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
-    <div class="hub">🍦</div>
+<canvas id="c"></canvas>
+<div class="ui">
+  <div class="top">
+    <div class="logo">Pingüi <span>Helados</span><small>Heladería artesanal</small></div>
+    <div class="score" id="score">0 / 5</div>
   </div>
-  <button class="cta" type="button" id="spin">GIRAR</button>
-  <span class="hand" id="hand">👆</span>
-  <p class="legal">Demo con marca ficticia · Lanzate Ads</p>
+  <h1>Mové el cucurucho<br>y <em>atrapá los&nbsp;helados</em></h1>
   <div class="end" id="end">
-    <div class="prize" id="prizeIcon">🍨</div>
-    <h2>¡Ganaste<br><span id="prizeText">2x1 en cucuruchos!</span></h2>
-    <p>Mostrá este cupón en cualquier local Pingüi.</p>
-    <button class="cta" type="button" id="exit">CANJEAR AHORA</button>
+    <h2>¡Atrapaste<br><span>tu helado!</span></h2>
+    <p>Mostrá este cupón en cualquier local&nbsp;Pingüi.</p>
+    <button class="cta" id="exit" type="button">CANJEAR AHORA</button>
   </div>
+  <p class="legal">Demo con marca ficticia · Lanzate Ads</p>
 </div>
 <script>
 (function () {
-  var prizes = [
-    ["2x1 en cucuruchos!", "🍦", "#ff6fa1"], ["un topping gratis!", "🍫", "#fff4e8"], ["un cuarto kilo!", "🍨", "#3ddbb5"], ["un batido gratis!", "🥤", "#ffe066"],
-    ["2x1 en cucuruchos!", "🍦", "#ff6fa1"], ["un topping gratis!", "🍫", "#fff4e8"], ["un cuarto kilo!", "🍨", "#3ddbb5"], ["un batido gratis!", "🥤", "#ffe066"]
-  ];
-  var svg = document.querySelector(".wheel"), n = prizes.length, step = 360 / n, html = "";
-  prizes.forEach(function (p, i) {
-    var a0 = (i * step - 90 - step / 2) * Math.PI / 180, a1 = ((i + 1) * step - 90 - step / 2) * Math.PI / 180;
-    html += '<path d="M0 0 L' + 100 * Math.cos(a0) + " " + 100 * Math.sin(a0) + " A100 100 0 0 1 " + 100 * Math.cos(a1) + " " + 100 * Math.sin(a1) + 'Z" fill="' + p[2] + '" stroke="#2b1b3d" stroke-width="1.5"/>';
-    var am = (i * step - 90) * Math.PI / 180;
-    html += '<text x="' + 64 * Math.cos(am) + '" y="' + 64 * Math.sin(am) + '" font-size="26" text-anchor="middle" dominant-baseline="central">' + p[1] + "</text>";
+  "use strict";
+  var cv = document.getElementById("c"), ctx = cv.getContext("2d");
+  var VW = 360, VH = 640, dpr = 1, scale = 1, ox = 0, oy = 0;
+  var flavors = ["uva", "durazno", "chocolate", "menta", "frutilla"].map(function (name) {
+    var img = new Image();
+    img.src = "images/" + name + ".png";
+    return img;
   });
-  svg.innerHTML = html;
-  var spinning = false, rot = 0;
-  function spin() {
-    if (spinning) return;
-    spinning = true;
-    document.getElementById("hand").style.display = "none";
-    var win = Math.floor(Math.random() * n);
-    rot += 360 * 5 + (360 - win * step) - (rot % 360);
-    svg.style.transform = "rotate(" + rot + "deg)";
-    setTimeout(function () { endcard(prizes[win]); }, 4900);
+  var coneImg = new Image();
+  coneImg.src = "images/cono.png";
+  var cone = 180, aim = 180, scoops = [], stack = [], playing = false, won = false, caught = 0, spawn = 0, hint = true, t = 0;
+  var noise = document.createElement("canvas");
+  noise.width = noise.height = 96;
+  var nctx = noise.getContext("2d"), data = nctx.createImageData(96, 96);
+  for (var i = 0; i < data.data.length; i += 4) {
+    var v = 160 + Math.random() * 95;
+    data.data[i] = data.data[i + 1] = data.data[i + 2] = v;
+    data.data[i + 3] = 46;
   }
-  function endcard(p) {
-    document.getElementById("prizeText").textContent = p[0];
-    document.getElementById("prizeIcon").textContent = p[1];
-    var end = document.getElementById("end");
-    end.classList.add("on");
-    var c = document.createElement("div"); c.className = "confetti";
-    for (var i = 0; i < 40; i++) {
-      var e = document.createElement("i");
-      e.style.left = Math.random() * 100 + "%";
-      e.style.background = ["#ff6fa1", "#3ddbb5", "#ffe066", "#2b1b3d"][i % 4];
-      e.style.animationDuration = 1.8 + Math.random() * 2 + "s";
-      e.style.animationDelay = Math.random() * .6 + "s";
-      c.appendChild(e);
+  nctx.putImageData(data, 0, 0);
+
+  function fit() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(innerWidth * dpr);
+    cv.height = Math.round(innerHeight * dpr);
+    scale = Math.min(innerWidth / VW, innerHeight / VH);
+    ox = (innerWidth - VW * scale) / 2;
+    oy = (innerHeight - VH * scale) / 2;
+    document.documentElement.style.setProperty("--oy", oy + "px");
+    document.documentElement.style.setProperty("--sc", String(scale));
+  }
+  function pos(e) {
+    var r = cv.getBoundingClientRect();
+    var p = e.touches ? e.touches[0] : e;
+    return (p.clientX - r.left) / r.width * VW;
+  }
+  function start(x) {
+    aim = Math.max(48, Math.min(VW - 48, x));
+    if (!playing && !won) { playing = true; hint = false; }
+  }
+  cv.addEventListener("pointerdown", function (e) { try { cv.setPointerCapture(e.pointerId); } catch (err) {} start(pos(e)); });
+  cv.addEventListener("pointermove", function (e) { if (e.buttons || e.pointerType === "touch") start(pos(e)); });
+  function finish() {
+    if (won) return;
+    won = true;
+    playing = false;
+    setTimeout(function () {
+      document.getElementById("end").classList.add("on");
+    }, 3000);
+  }
+  function ready(img) { return img && img.complete && img.naturalWidth; }
+  function scoop(x, y, w, img, seated) {
+    if (!ready(img)) return;
+    var h = w * img.naturalHeight / img.naturalWidth;
+    if (!seated) {
+      ctx.fillStyle = "rgba(60,24,36,.2)";
+      ctx.beginPath();
+      ctx.ellipse(x + 3, y + h * .22, w * .34, w * .07, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
-    end.appendChild(c);
+    ctx.drawImage(img, x - w / 2, y - h * .34, w, h);
   }
-  document.getElementById("spin").addEventListener("click", spin);
-  svg.addEventListener("click", spin);
-  document.getElementById("exit").addEventListener("click", function () { window.open(window.clickTag, "_blank"); });
+  function drawCone(x, y) {
+    if (!ready(coneImg)) return;
+    var w = 86;
+    var h = w * coneImg.naturalHeight / coneImg.naturalWidth;
+    ctx.fillStyle = "rgba(60,24,36,.18)";
+    ctx.beginPath();
+    ctx.ellipse(x + 4, y + h * .96, 22, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(coneImg, x - w / 2, y, w, h);
+  }
+  function drawStack(x) {
+    var w = 92;
+    var seat = 462;
+    for (var i = 0; i < stack.length; i++) {
+      var img = stack[i];
+      if (!ready(img)) continue;
+      var h = w * img.naturalHeight / img.naturalWidth;
+      var lean = i === 0 ? 0 : (i % 2 ? 7 : -6);
+      var bottom = seat - i * h * .46;
+      scoop(x + lean, bottom - h * .66, w, img, true);
+    }
+  }
+  function shop() {
+    var sky = ctx.createLinearGradient(0, 0, 0, VH);
+    sky.addColorStop(0, "#c9f3ea"); sky.addColorStop(.45, "#fff1e4"); sky.addColorStop(1, "#f7c2d4");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, VW, VH);
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    [[40, 70, 50], [250, 40, 70], [300, 180, 36], [30, 220, 28]].forEach(function (b) {
+      ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, Math.PI * 2); ctx.fill();
+    });
+    var wood = ctx.createLinearGradient(0, 500, 0, VH);
+    wood.addColorStop(0, "#f4d7b0"); wood.addColorStop(1, "#e7b98a");
+    ctx.fillStyle = wood; ctx.fillRect(0, 545, VW, 95);
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    ctx.fillRect(0, 545, VW, 8);
+    var aw = ctx.createLinearGradient(0, 0, 0, 54);
+    aw.addColorStop(0, "#ff6f9e"); aw.addColorStop(1, "#e23d78");
+    for (var s = 0; s < 8; s++) {
+      ctx.fillStyle = s % 2 ? aw : "#fff7f2";
+      ctx.beginPath();
+      ctx.moveTo(s * 48, 0); ctx.lineTo((s + 1) * 48, 0);
+      ctx.quadraticCurveTo(s * 48 + 24, 62, s * 48, 36);
+      ctx.quadraticCurveTo(s * 48 - 8, 18, s * 48, 0);
+      ctx.fill();
+    }
+  }
+  function draw() {
+    shop();
+    scoops.forEach(function (s) { scoop(s.x, s.y, s.w, s.f); });
+    drawCone(cone, 426);
+    drawStack(cone);
+    if (hint) {
+      ctx.font = "34px serif";
+      ctx.fillText("👆", cone - 8, 470);
+    }
+    ctx.save();
+    ctx.globalAlpha = .16;
+    ctx.drawImage(noise, 0, 0, VW, VH);
+    ctx.restore();
+    var vg = ctx.createRadialGradient(180, 280, 80, 180, 340, 420);
+    vg.addColorStop(0, "rgba(255,255,255,0)");
+    vg.addColorStop(1, "rgba(90,30,50,.18)");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, VW, VH);
+  }
+  var last = 0;
+  function frame(now) {
+    var dt = Math.min(.033, (now - (last || now)) / 1000); last = now; t += dt;
+    cone += (aim - cone) * Math.min(1, dt * 10);
+    if (playing && !won) {
+      spawn -= dt;
+      if (spawn <= 0) {
+        spawn = .72;
+        scoops.push({ x: 54 + Math.random() * 252, y: -80, w: 80 + Math.random() * 8, vy: 250 + Math.random() * 30, f: flavors[Math.floor(Math.random() * flavors.length)] });
+      }
+      scoops.forEach(function (s) {
+        s.vy += 160 * dt;
+        s.y += s.vy * dt;
+        if (!s.got && s.y > 430 && s.y < 530 && Math.abs(s.x - cone) < 58) {
+          s.got = true; stack.push(s.f); caught++;
+          document.getElementById("score").textContent = caught + " / 5";
+          if (caught >= 5) finish();
+        }
+      });
+      scoops = scoops.filter(function (s) { return !s.got && s.y < VH + 40; });
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  addEventListener("resize", fit);
+  fit();
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>

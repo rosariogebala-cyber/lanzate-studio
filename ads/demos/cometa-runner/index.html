@@ -7,6 +7,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #2b1055; touch-action: manipulation; user-select: none; }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: .16; mix-blend-mode: soft-light; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
   body { font-family: "Avenir Next", "Trebuchet MS", system-ui, sans-serif; color: #fff; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .ui { position: absolute; inset: 0; pointer-events: none; }
@@ -15,18 +16,20 @@
   .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd166, #ff8fab); }
   .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 8vw; text-align: center; transition: opacity .4s; pointer-events: auto; }
   .intro { justify-content: flex-start; padding-top: 12vh; }
-  .logo { font-weight: 900; font-size: 9vmin; letter-spacing: -.02em; line-height: .9; }
+  h1, h2 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  .logo { display: inline-block; font-weight: 900; font-size: 9vmin; letter-spacing: -.02em; line-height: .9; background: #2b1055; padding: .22em .4em .28em; border-radius: .28em; }
   .logo span { display: block; font-size: 3.6vmin; letter-spacing: .4em; color: #ffd166; }
-  h1 { font-size: 6vmin; line-height: 1.1; }
+  h1 { font-size: 6vmin; line-height: 1.1; background: #2b1055; padding: .38em .55em; border-radius: .32em; }
   h1 em { font-style: normal; color: #ffd166; }
-  .hint { margin-top: 16vh; font-weight: 800; font-size: 4.2vmin; color: #ffd166; animation: blink 1s ease-in-out infinite; }
+  .hint { margin-top: 16vh; max-width: 16em; font-weight: 800; font-size: 4.2vmin; color: #ffd166; background: #2b1055; padding: .45em .7em; border-radius: 99px; animation: blink 1s ease-in-out infinite; }
   .hidden { opacity: 0; pointer-events: none; }
   .end { background: radial-gradient(circle at 50% 30%, #ff8fab 0, #7b2cbf 50%, #2b1055 100%); }
   .cookie { width: 36vmin; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #f6c177, #c98a4b 70%); position: relative; box-shadow: 0 2vh 4vh rgba(0,0,0,.35); animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
   .cookie i { position: absolute; width: 5vmin; height: 5vmin; border-radius: 40%; background: #4a2511; }
   .end h2 { font-size: 7.6vmin; line-height: 1.05; }
   .end p { font-size: 4vmin; opacity: .9; }
-  .cta { padding: 2.2vh 9vw; border: 0; border-radius: 99px; background: #ffd166; color: #2b1055; font: 900 4.8vmin/1 inherit; font-family: inherit; cursor: pointer; box-shadow: 0 1.2vh 0 #b88a1f; }
+  .cta { padding: 2.2vh 9vw; border: 0; border-radius: 99px; background: #ffd166; color: #2b1055; font: 900 4.8vmin/1 inherit; font-family: inherit; cursor: default; pointer-events: none; box-shadow: 0 1.2vh 0 #b88a1f; }
   .legal { position: absolute; bottom: 1.2vh; left: 0; right: 0; text-align: center; font-size: 2.3vmin; opacity: .55; }
   @keyframes blink { 50% { opacity: .35; } }
   @keyframes pop { from { transform: scale(.2) rotate(-20deg); opacity: 0; } }
@@ -40,7 +43,7 @@
   <div class="center intro" id="intro">
     <div class="logo">COMETA<span>COOKIES</span></div>
     <h1>¡Corré por la galaxia<br>y <em>juntá galletitas!</em></h1>
-    <p class="hint">👆 Tocá para saltar · doble toque, doble salto</p>
+    <p class="hint">👆 Tocá para saltar · doble toque, doble&nbsp;salto</p>
   </div>
   <div class="center end hidden" id="end">
     <div class="cookie"><i style="left:22%;top:30%"></i><i style="left:58%;top:22%"></i><i style="left:40%;top:56%"></i><i style="left:66%;top:60%"></i></div>
@@ -60,8 +63,9 @@
 
   var GROUND = 470, LEN = 2600, SPEED = 170;
   var P = { x: 80, y: GROUND, vy: 0, jumps: 0, hurt: 0, t: 0 };
-  var dist = 0, lives = 3, got = 0, playing = false, ended = false, last = 0, stars = [];
-  for (var i = 0; i < 60; i++) stars.push({ x: Math.random() * VW, y: Math.random() * 400, s: Math.random() * 2 + .5 });
+  var dist = 0, lives = 3, got = 0, playing = false, ended = false, last = 0;
+  var sky = new Image();
+  sky.src = "images/cielo.jpg";
   // recorrido fijo: obstáculos (rocas) y galletitas
   var obs = [], cookies = [];
   for (var x = 420; x < LEN - 150; x += 230 + (x * 7 % 120)) {
@@ -77,8 +81,6 @@
     if (P.jumps < 2) { P.vy = P.jumps ? -470 : -560; P.jumps++; }
   }
   document.addEventListener("pointerdown", tap);
-  document.getElementById("exit").addEventListener("click", function () { window.open(window.clickTag, "_blank"); });
-
   function finish(won) {
     ended = true;
     document.getElementById("n").textContent = got;
@@ -108,13 +110,40 @@
     if (dist >= LEN) finish(true);
   }
   function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  function drawSky() {
+    var t = P.t;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, VW, GROUND);
+    ctx.clip();
+    ctx.fillStyle = "#0f1b33";
+    ctx.fillRect(0, 0, VW, GROUND);
+    if (sky.complete && sky.naturalWidth) {
+      var dh = GROUND + 16;
+      var dw = sky.naturalWidth * (dh / sky.naturalHeight);
+      var maxPan = Math.max(0, dw - VW);
+      var cam = Math.min(dist / LEN, 1) * maxPan;
+      ctx.drawImage(sky, -cam, -8 + Math.sin(t * 0.55) * 5, dw, dh);
+    }
+    for (var n = 0; n < 2; n++) {
+      var u = ((t * 0.15 + n * 0.5) % 1);
+      var sx = VW + 30 - u * (VW + 90);
+      var sy = 70 + n * 150 + u * 50;
+      ctx.strokeStyle = "rgba(255,255,255,.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + 22, sy - 8);
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
   function draw() {
-    var g = ctx.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, "#10002b"); g.addColorStop(.7, "#5a189a"); g.addColorStop(1, "#ff8fab");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-    stars.forEach(function (s) { var x = ((s.x - dist * s.s * .05) % VW + VW) % VW; rect(x, s.y, s.s, s.s, "rgba(255,255,255,.8)"); });
-    // planeta
-    ctx.fillStyle = "#ffd166"; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(270 - (dist * .02) % 40, 170, 46, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#ff8fab"; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(270 - (dist * .02) % 40, 170, 74, 16, -.3, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    drawSky();
     // suelo lunar
     rect(0, GROUND, VW, VH - GROUND, "#3c096c"); rect(0, GROUND, VW, 6, "#c77dff");
     for (var k = 0; k < 8; k++) { var cx = ((k * 70 - dist) % 560 + 560) % 560 - 40; ctx.fillStyle = "#2b0751"; ctx.beginPath(); ctx.ellipse(cx, GROUND + 40 + (k % 3) * 30, 22, 7, 0, 0, Math.PI * 2); ctx.fill(); }

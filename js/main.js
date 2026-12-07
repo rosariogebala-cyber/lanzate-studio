@@ -29,7 +29,12 @@
     header.classList.toggle("is-scrolled", y > 40);
     if (waFloat) waFloat.classList.toggle("is-visible", y > window.innerHeight * 0.8);
   };
-  window.addEventListener("scroll", onScroll, { passive: true });
+  var scrollQueued = false;
+  window.addEventListener("scroll", function () {
+    if (scrollQueued) return;
+    scrollQueued = true;
+    requestAnimationFrame(function () { scrollQueued = false; onScroll(); });
+  }, { passive: true });
   onScroll();
   var nav = $("[data-nav]"), toggle = $("[data-nav-toggle]");
   var navMq = window.matchMedia("(max-width: 1080px)");
@@ -156,19 +161,31 @@
     { id: "email", label: "Email y CRM", list: S.emails || [] }
   ].filter(function (m) { return m.list.length; });
   var mode = MODES[0], cur = null;
-  var innerW = function () { return stage.clientWidth - 2 * parseFloat(getComputedStyle(stage).paddingLeft); };
+  var innerW = function () {
+    var cs = getComputedStyle(stage);
+    var pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    var view = (window.visualViewport && window.visualViewport.width) || document.documentElement.clientWidth;
+    return Math.max(120, Math.min(stage.clientWidth - pad, view - 40 - pad));
+  };
   var scaleBanners = function () {
-    var max = innerW();
+    var maxW = innerW();
     $$(".banner-box", stage).forEach(function (box) {
       var w = +box.dataset.w, h = +box.dataset.h;
-      var s = Math.min(1, max / w);
-      box.style.width = (w * s) + "px";
-      box.style.height = (h * s) + "px";
-      var el = box.firstElementChild; if (el) el.style.transform = "scale(" + s + ")";
+      var s = Math.min(1, maxW / w);
+      if (!isFinite(s) || s <= 0) s = 1;
+      box.style.width = Math.round(w * s) + "px";
+      box.style.height = Math.round(h * s) + "px";
+      var el = box.firstElementChild;
+      if (!el) return;
+      el.style.width = "100%";
+      el.style.height = "100%";
+      el.style.transform = "none";
+      el.removeAttribute("width");
+      el.removeAttribute("height");
     });
   };
   var frameBox = function (src, w, h, title, scroll) {
-    return '<div class="banner-box" data-w="' + w + '" data-h="' + h + '"><iframe src="' + esc(src) + '" width="' + w + '" height="' + h + '" title="' + esc(title) + '" loading="lazy"' + (scroll ? ' class="is-scroll"' : "") + '></iframe></div>';
+    return '<div class="banner-box" data-w="' + w + '" data-h="' + h + '"><iframe src="' + esc(src) + '" title="' + esc(title) + '" loading="lazy"' + (scroll ? ' class="is-scroll"' : "") + '></iframe></div>';
   };
   var renderItems = function (c) {
     if (mode.id === "static") {
@@ -236,6 +253,7 @@
     vers.addEventListener("click", function (e) { var b = e.target.closest(".display-ver"); if (b && cur) renderVersion(cur[0], +b.dataset.v); });
     if (replay) replay.addEventListener("click", function () { if (cur) renderVersion(cur[0], cur[1]); });
     window.addEventListener("resize", scaleBanners);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", scaleBanners);
     var dio = "IntersectionObserver" in window ? new IntersectionObserver(function (en) {
       if (en[0].isIntersecting) { renderMode(0); dio.disconnect(); }
     }, { rootMargin: "300px" }) : null;
@@ -259,8 +277,8 @@
   }
 
   /* Aparición al scrollear */
-  var groups = {};
-  $$(".reveal").forEach(function (el) {
+  var reveals = $$(".reveal");
+  reveals.forEach(function (el) {
     var k = el.parentElement;
     var i = Array.prototype.indexOf.call(k.children, el);
     el.style.setProperty("--i", i % 4);
@@ -269,8 +287,8 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -8% 0px" });
-    $$(".reveal").forEach(function (el) { io.observe(el); });
+    reveals.forEach(function (el) { io.observe(el); });
   } else {
-    $$(".reveal").forEach(function (el) { el.classList.add("is-in"); });
+    reveals.forEach(function (el) { el.classList.add("is-in"); });
   }
 })();

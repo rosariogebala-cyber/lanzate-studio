@@ -4,7 +4,7 @@ window.SITE = {
   email: "rosariogebala@gmail.com",
   whatsapp: "5491166035111",
   linkedin: "https://www.linkedin.com/in/rosariogebala/",
-  portfolioUrl: "",        // dirección del portfolio privado (por ejemplo, el de Lanzate Ads). Vacío = se oculta el botón
+  portfolioUrl: "/portfolio",
   statsUrl: "https://lanzate-studio-panel.vercel.app/api/evento",
 
   /* Emails de demo (marcas ficticias) */
@@ -19,7 +19,7 @@ window.SITE = {
     { slug: "volcan-plataformas", src: "ads/demos/volcan-plataformas/index.html", marca: "Volcán Snacks", titulo: "Subí la torre", mecanica: "Plataformas" },
     { slug: "rayo-penales", src: "ads/demos/rayo-penales/index.html", marca: "Rayo Sport", titulo: "Patea 3 penales", mecanica: "Penales" },
     { slug: "cometa-runner", src: "ads/demos/cometa-runner/index.html", marca: "Cometa Cookies", titulo: "Corré por la galaxia", mecanica: "Runner" },
-    { slug: "pingui-ruleta", src: "ads/demos/pingui-ruleta/index.html", marca: "Pingüi Helados", titulo: "Girá y ganá", mecanica: "Ruleta de premios" },
+    { slug: "pingui-ruleta", src: "ads/demos/pingui-ruleta/index.html", marca: "Pingüi Helados", titulo: "Atrapá los helados", mecanica: "Atrapar" },
     { slug: "tranvia-raspadita", src: "ads/demos/tranvia-raspadita/index.html", marca: "Café Tranvía", titulo: "Raspá y ganá", mecanica: "Raspadita" },
     { slug: "fruti-memory", src: "ads/demos/fruti-memory/index.html", marca: "Frutipópolis", titulo: "Armá tu jugo", mecanica: "Memory" }
   ],

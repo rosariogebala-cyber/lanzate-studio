@@ -7,7 +7,8 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; }
-  body { font-family: Inter, "Avenir Next", "Helvetica Neue", Arial, sans-serif; cursor: pointer; -webkit-font-smoothing: antialiased; }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: .22; mix-blend-mode: soft-light; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
+  body { font-family: Inter, "Avenir Next", "Helvetica Neue", Arial, sans-serif; cursor: default; -webkit-font-smoothing: antialiased; }
   .ad { position: relative; width: 100%; height: 100%; overflow: hidden; display: grid; }
   .scene { display: none; }
   body.vA .sA, body.vB .sB, body.vC .sC { display: contents; }
@@ -110,7 +111,7 @@
 </head>
 <body>
 <script>var clickTag = "#"; var m = /[?&]v=(\d)/.exec(location.search); document.body.classList.add("v" + ("ABC".charAt(((m ? +m[1] : 1) - 1)) || "A"));</script>
-<div class="ad" onclick="window.open(window.clickTag,'_blank')">
+<div class="ad">
 
   <!-- A · Noche eléctrica -->
   <div class="scene sA">
