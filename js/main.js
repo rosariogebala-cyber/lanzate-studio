@@ -32,7 +32,7 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
   var nav = $("[data-nav]"), toggle = $("[data-nav-toggle]");
-  var navMq = window.matchMedia("(max-width: 900px)");
+  var navMq = window.matchMedia("(max-width: 1080px)");
   var syncNav = function () {
     if (!nav) return;
     if (navMq.matches && !nav.classList.contains("is-open")) nav.setAttribute("inert", "");
