@@ -60,11 +60,12 @@ li, blockquote, figcaption { text-wrap: pretty; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 800 22px/1 var(--display); letter-spacing: -.03em; text-decoration: none; }
 .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--violet); color: var(--lime); font-size: 18px; }
 .brand-ads { margin-left: -4px; padding: 3px 8px 4px; border-radius: 8px; background: var(--lime); color: var(--ink); font-size: 15px; letter-spacing: -.01em; transform: translateY(-1px) rotate(-3deg); }
-.nav { display: flex; align-items: center; gap: 28px; }
+.nav { flex: 1; display: flex; align-items: center; gap: 28px; white-space: nowrap; }
+.nav > a:first-child { margin-left: auto; }
 .nav a:not(.btn) { font-size: 15px; font-weight: 500; text-decoration: none; opacity: .85; }
 .nav a:not(.btn):hover { opacity: 1; color: var(--lime); }
 .site-header.is-scrolled .nav a:not(.btn):hover { color: var(--violet); }
-.nav-actions { display: flex; align-items: center; gap: 10px; }
+.nav-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .nav a.nav-wa { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid currentColor; border-radius: 50%; font-size: 16px; line-height: 1; opacity: .6; }
 .nav a.nav-wa i::before { display: block; vertical-align: 0; }
 .nav a.nav-wa:hover { opacity: 1; color: var(--wa); }
@@ -430,18 +431,21 @@ li, blockquote, figcaption { text-wrap: pretty; }
   .hero-sun { left: 50%; }
   .hero-stage .sky-rocket { left: 12%; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1160px) {
   .header-row { position: relative; }
-  .nav { position: absolute; top: calc(100% - 4px); right: 0; left: auto; z-index: 5; width: min(248px, 100%); flex-direction: column; align-items: stretch; gap: 2px; padding: 8px; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 16px 40px -16px rgba(14, 17, 48, .45); transform: translateY(-6px); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .35s ease, visibility .35s; }
+  .nav { position: absolute; top: calc(100% - 4px); right: 0; left: auto; z-index: 5; width: min(272px, 100%); flex: none; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; padding: 8px; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 16px 40px -16px rgba(14, 17, 48, .45); transform: translateY(-6px); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .35s ease, visibility .35s; }
   .nav.is-open { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
-  .nav > a[href="#brief"], .nav > a[href="#sobre-mi"] { display: none; }
-  .nav a:not(.btn) { padding: 9px 12px; border-radius: 10px; font-size: 15px; opacity: 1; color: var(--ink); }
+  .nav > a[href$="#brief"], .nav > a[href$="#sobre-mi"] { display: none; }
+  .nav a:not(.btn) { text-align: center; padding: 9px 12px; border-radius: 10px; font-size: 15px; opacity: 1; color: var(--ink); }
   .nav a:not(.btn):hover { color: var(--violet); background: var(--violet-soft); }
   .nav a.nav-wa { width: 40px; height: 40px; padding: 0; flex: none; }
-  .nav-actions { margin-top: 4px; padding: 4px; align-items: center; }
+  .nav > a:first-child { margin-left: 0; }
+  .nav-actions { margin: 4px 0 0; padding: 4px; align-items: center; }
   .nav-actions .btn { flex: 1; padding: 10px 12px; font-size: 14px; }
   .nav-toggle { display: block; }
   body.nav-open .site-header { background: var(--paper); color: var(--ink); }
+}
+@media (max-width: 900px) {
   .plans, .vs { grid-template-columns: 1fr; }
   .plan.is-featured, .plan.is-featured.reveal.is-in { transform: none; }
   .faq-grid { grid-template-columns: 1fr; gap: 32px; }
@@ -479,3 +483,7 @@ li, blockquote, figcaption { text-wrap: pretty; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }
+/* Celulares muy angostos: nada empuja el ancho de la página */
+.footer-grid > *, .about-copy { min-width: 0; }
+.footer-grid [data-mail-text] { overflow-wrap: anywhere; }
+@media (max-width: 380px) { .section-head h2, .about-copy h2 { font-size: 1.65rem; } }

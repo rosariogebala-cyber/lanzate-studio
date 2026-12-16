@@ -40,7 +40,8 @@
 }
 @media (max-width: 900px) {
   .pa-hero { padding: 120px 0 72px; }
-  .pa-hero-grid { grid-template-columns: 1fr; gap: 48px; }
+  .pa-hero-grid { grid-template-columns: 1fr; gap: 48px; text-align: center; }
+  .pa-hero-sub { margin-inline: auto; }
   .pa-rules { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
@@ -51,4 +52,4 @@
 @media (prefers-reduced-motion: reduce) {
   .pa-shot { transition: none; }
 }
-.pa-hero .hero-ctas { justify-content: flex-start; }
+@media (min-width: 901px) { .pa-hero .hero-ctas { justify-content: flex-start; } }

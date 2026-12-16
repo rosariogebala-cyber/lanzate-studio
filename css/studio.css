@@ -136,3 +136,4 @@ a.hv-phone { transition: transform .5s cubic-bezier(.22,1,.36,1); }
   .compare-handle span { width: 36px; height: 36px; }
   .compare-tag { font-size: 11px; bottom: 8px; }
 }
+@media (max-width: 380px) { .about-copy h2 { font-size: 1.65rem; } }

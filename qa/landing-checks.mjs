@@ -68,7 +68,7 @@ test("sitemap, robots y menu movil fuera del tabulador cuando esta cerrado", () 
   assert.match(robots, /Sitemap: https:\/\/www\.lanzate\.com\.ar\/sitemap\.xml/);
   assert.match(sitemap, /<loc>https:\/\/www\.lanzate\.com\.ar\/<\/loc>/);
   assert.match(main, /setAttribute\("inert"/);
-  assert.match(main, /max-width: 900px/);
+  assert.match(main, /max-width: 1160px/);
   assert.doesNotMatch(main, /scrolling=/);
   assert.match(css, /footer-grid h2/);
   assert.match(studioCss, /rgba\(14, 17, 48, \.88\)/);
