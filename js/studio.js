@@ -5,10 +5,14 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
 
-  /* LinkedIn y portfolio */
+  /* LinkedIn, Instagram y portfolio */
   $$("[data-li-link]").forEach(function (a) {
     if (S.linkedin) { a.href = S.linkedin; a.target = "_blank"; a.rel = "noopener noreferrer"; }
     else { a.setAttribute("aria-disabled", "true"); a.tabIndex = -1; a.addEventListener("click", function (e) { e.preventDefault(); }); }
+  });
+  $$("[data-ig-link]").forEach(function (a) {
+    if (S.instagram) { a.href = S.instagram; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    else { a.href = "instagram/index.html"; }
   });
   var pl = $("[data-portfolio-link]");
   if (pl && S.portfolioUrl) { pl.href = S.portfolioUrl; pl.hidden = false; }

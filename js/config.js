@@ -4,6 +4,7 @@ window.SITE = {
   email: "rosariogebala@gmail.com",
   whatsapp: "5491166035111",
   linkedin: "https://www.linkedin.com/in/rosariogebala/",
+  instagram: "https://www.instagram.com/lanzate.studio/",
   portfolioUrl: "/portfolio",
   statsUrl: "https://lanzate-studio-panel.vercel.app/api/evento",
 
